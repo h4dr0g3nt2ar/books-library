@@ -28,6 +28,8 @@ final class Book
 
         private array $tagIds,
 
+        private ?int $locationId,
+
         private \DateTimeImmutable $createdAt,
         private \DateTimeImmutable $updatedAt
     ) {
@@ -62,7 +64,8 @@ final class Book
         ?int $seriesId = null,
 
         array $translatorIds= [],
-        array $tagIds = []
+        array $tagIds = [],
+        ?int $locationId = null,
     ): self{
 
         $now = new \DateTimeImmutable();
@@ -111,6 +114,8 @@ final class Book
         array $translatorIds,
         array $tagIds,
 
+        ?int $locationId,
+
         \DateTimeImmutable $createdAt,
         \DateTimeImmutable $updatedAt
     ): self{
@@ -133,6 +138,8 @@ final class Book
 
             translatorIds: $translatorIds,
             tagIds: $tagIds,
+
+            locationId: $locationId,
 
             createdAt: $createdAt,
             updatedAt: $updatedAt
@@ -323,6 +330,10 @@ final class Book
     public function tagIds(): array{
         return $this->tagIds;
     }
+    public function locationId(): ?int
+    {
+        return $this->locationId;
+    }
     public function createdAt(): \DateTimeImmutable{
         return $this->createdAt;
     }
@@ -383,6 +394,13 @@ final class Book
     public function changeSeries(?int $newSeriesId): void{
         $this->validateSeriesId($newSeriesId);
         $this->seriesId = $newSeriesId;
+        $this->updatedAt = new \DateTimeImmutable();
+    }
+    public function changeLocation(?int $newLocationId): void{
+        if($newLocationId !== null && $newLocationId <= 0){
+            throw new \InvalidArgumentException('Location id must be positive');
+        }
+        $this->locationId = $newLocationId;
         $this->updatedAt = new \DateTimeImmutable();
     }
 

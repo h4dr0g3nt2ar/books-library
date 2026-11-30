@@ -100,6 +100,63 @@
                 <?php endforeach; ?>
             </select>
         </div>
+        <!-- Локация -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <label class="form-label">Местоположение</label>
+            </div>
+            <div class="col-md-3">
+                <select name="location_room" id="location_room" class="form-select">
+                    <option value="">— Комната —</option>
+                    <?php
+                    $rooms = [];
+                    foreach ($locations as $loc) {
+                        if (!isset($rooms[$loc->room()])) {
+                            $rooms[$loc->room()] = $loc->room();
+                        }
+                    }
+                    ?>
+                    <?php foreach ($rooms as $roomCode): ?>
+                        <option value="<?= $roomCode ?>"><?= $roomCode ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="location_wall" id="location_wall" class="form-select" disabled>
+                    <option value="">— Стена —</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="location_shelf" id="location_shelf" class="form-select" disabled>
+                    <option value="">— Полка —</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="location_section" id="location_section" class="form-select" disabled>
+                    <option value="">— Секция —</option>
+                </select>
+            </div>
+        </div>
+
+        <input type="hidden" name="location_id" id="location_id"
+               value="<?= $book !== null && $book->locationId() !== null ? $book->locationId() : '' ?>">
+
+        <script>
+            window.ALL_LOCATIONS = <?= json_encode(array_map(
+                    function ($loc) {
+                        return [
+                                'id' => $loc->id(),
+                                'room' => $loc->room(),
+                                'wall' => $loc->wall(),
+                                'shelf' => $loc->shelf(),
+                                'section' => $loc->section(),
+                        ];
+                    },
+                    $locations
+            )) ?>;
+
+            window.CURRENT_LOCATION_ID = <?= $book !== null && $book->locationId() !== null ? (int) $book->locationId() : 'null' ?>;
+        </script>
     </div>
 
     <div class="mb-3">
@@ -172,3 +229,172 @@
     <button type="submit" class="btn btn-primary">Сохранить</button>
     <a href="/books" class="btn btn-outline-secondary">Отмена</a>
 </form>
+
+
+<script>
+    (function () {
+        var allLocations = window.ALL_LOCATIONS || [];
+        var roomSel = document.getElementById('location_room');
+        var wallSel = document.getElementById('location_wall');
+        var shelfSel = document.getElementById('location_shelf');
+        var sectionSel = document.getElementById('location_section');
+        var hiddenId = document.getElementById('location_id');
+
+        function uniqueSorted(arr) {
+            var seen = {};
+            var result = [];
+            for (var i = 0; i < arr.length; i++) {
+                if (!seen[arr[i]]) {
+                    seen[arr[i]] = true;
+                    result.push(arr[i]);
+                }
+            }
+            result.sort(function (a, b) { return a - b; });
+            return result;
+        }
+
+        function fillSelect(sel, values, placeholder) {
+            sel.innerHTML = '';
+            var opt = document.createElement('option');
+            opt.value = '';
+            opt.textContent = placeholder;
+            sel.appendChild(opt);
+
+            for (var i = 0; i < values.length; i++) {
+                var o = document.createElement('option');
+                o.value = values[i];
+                o.textContent = values[i];
+                sel.appendChild(o);
+            }
+        }
+
+        function filterLocations(room, wall, shelf) {
+            return allLocations.filter(function (loc) {
+                if (room && loc.room !== room) return false;
+                if (wall && loc.wall !== wall) return false;
+                if (shelf && loc.shelf !== parseInt(shelf, 10)) return false;
+                return true;
+            });
+        }
+
+        function updateHidden() {
+            var room = roomSel.value;
+            var wall = wallSel.value;
+            var shelf = shelfSel.value;
+            var section = sectionSel.value;
+
+            if (!room || !wall || !shelf) {
+                hiddenId.value = '';
+                return;
+            }
+
+            var sectionInt = section === '' ? 0 : parseInt(section, 10);
+            var found = null;
+            for (var i = 0; i < allLocations.length; i++) {
+                var loc = allLocations[i];
+                if (loc.room === room && loc.wall === wall && loc.shelf === parseInt(shelf, 10) && loc.section === sectionInt) {
+                    found = loc;
+                    break;
+                }
+            }
+            hiddenId.value = found ? found.id : '';
+        }
+
+        roomSel.addEventListener('change', function () {
+            var room = roomSel.value;
+            if (!room) {
+                wallSel.disabled = true;
+                shelfSel.disabled = true;
+                sectionSel.disabled = true;
+                fillSelect(wallSel, [], '— Стена —');
+                fillSelect(shelfSel, [], '— Полка —');
+                fillSelect(sectionSel, [], '— Секция —');
+                updateHidden();
+                return;
+            }
+
+            var walls = uniqueSorted(allLocations
+                .filter(function (l) { return l.room === room; })
+                .map(function (l) { return l.wall; }));
+
+            fillSelect(wallSel, walls, '— Стена —');
+            wallSel.disabled = false;
+            shelfSel.disabled = true;
+            sectionSel.disabled = true;
+            fillSelect(shelfSel, [], '— Полка —');
+            fillSelect(sectionSel, [], '— Секция —');
+            updateHidden();
+        });
+
+        wallSel.addEventListener('change', function () {
+            var room = roomSel.value;
+            var wall = wallSel.value;
+            if (!wall) {
+                shelfSel.disabled = true;
+                sectionSel.disabled = true;
+                fillSelect(shelfSel, [], '— Полка —');
+                fillSelect(sectionSel, [], '— Секция —');
+                updateHidden();
+                return;
+            }
+
+            var shelves = uniqueSorted(filterLocations(room, wall, null)
+                .map(function (l) { return l.shelf; }));
+
+            fillSelect(shelfSel, shelves, '— Полка —');
+            shelfSel.disabled = false;
+            sectionSel.disabled = true;
+            fillSelect(sectionSel, [], '— Секция —');
+            updateHidden();
+        });
+
+        shelfSel.addEventListener('change', function () {
+            var room = roomSel.value;
+            var wall = wallSel.value;
+            var shelf = shelfSel.value;
+
+            if (!shelf) {
+                sectionSel.disabled = true;
+                fillSelect(sectionSel, [], '— Секция —');
+                updateHidden();
+                return;
+            }
+
+            var sections = uniqueSorted(filterLocations(room, wall, shelf)
+                .map(function (l) { return l.section; }));
+
+            // Если у всех section = 0 — значит секции нет, disable
+            var onlyZero = sections.length === 1 && sections[0] === 0;
+            if (onlyZero) {
+                fillSelect(sectionSel, [0], '— Секция —');
+                sectionSel.value = '0';
+                sectionSel.disabled = true;
+            } else {
+                fillSelect(sectionSel, sections, '— Секция —');
+                sectionSel.disabled = false;
+            }
+            updateHidden();
+        });
+
+        sectionSel.addEventListener('change', updateHidden);
+
+        // Инициализация при редактировании существующей книги
+        if (window.CURRENT_LOCATION_ID) {
+            for (var i = 0; i < allLocations.length; i++) {
+                var loc = allLocations[i];
+                if (loc.id === window.CURRENT_LOCATION_ID) {
+                    // Устанавливаем селекты
+                    roomSel.value = loc.room;
+                    roomSel.dispatchEvent(new Event('change'));
+                    wallSel.value = loc.wall;
+                    wallSel.dispatchEvent(new Event('change'));
+                    shelfSel.value = String(loc.shelf);
+                    shelfSel.dispatchEvent(new Event('change'));
+                    sectionSel.value = String(loc.section);
+                    updateHidden();
+                    break;
+                }
+            }
+        }
+    })();
+</script>

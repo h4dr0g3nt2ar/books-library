@@ -24,10 +24,10 @@
                 <td><a href="/tags/<?= $tag->id() ?>"><?= htmlspecialchars($tag->name()) ?></a></td>
                 <td><?= $tag->createdAt()->format('d.m.Y H:i') ?></td>
                 <td class="text-end">
-                    <a href="/tags/<?= $tag->id() ?>" class="btn btn-sm btn-outline-primary">Открыть</a>
-                    <a href="/tags/<?= $tag->id() ?>/edit" class="btn btn-sm btn-secondary">Изменить</a>
+                    <a href="/tags/<?= $tag->id() ?>" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a>
+                    <a href="/tags/<?= $tag->id() ?>/edit" class="btn btn-sm btn-secondary"><i class="bi bi-pencil"></i></a>
                     <form action="/tags/<?= $tag->id() ?>/delete" method="post" class="d-inline" onsubmit="return confirm('Удалить тег?')">
-                        <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+                        <button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button>
                     </form>
                 </td>
             </tr>

@@ -24,10 +24,10 @@
                 <td><a href="/publishers/<?= $publisher->id() ?>"><?= htmlspecialchars($publisher->name()) ?></a></td>
                 <td><?= $publisher->createdAt()->format('d.m.Y H:i') ?></td>
                 <td class="text-end">
-                    <a href="/publishers/<?= $publisher->id() ?>" class="btn btn-sm btn-outline-primary">Открыть</a>
-                    <a href="/publishers/<?= $publisher->id() ?>/edit" class="btn btn-sm btn-secondary">Изменить</a>
+                    <a href="/publishers/<?= $publisher->id() ?>" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a>
+                    <a href="/publishers/<?= $publisher->id() ?>/edit" class="btn btn-sm btn-secondary"><i class="bi bi-pencil"></i></a>
                     <form action="/publishers/<?= $publisher->id() ?>/delete" method="post" class="d-inline" onsubmit="return confirm('Удалить издательство?')">
-                        <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+                        <button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button>
                     </form>
                 </td>
             </tr>

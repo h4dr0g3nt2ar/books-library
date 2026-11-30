@@ -24,10 +24,10 @@
                 <td><a href="/series/<?= $series->id() ?>" ><?= htmlspecialchars($series->name()) ?></a></td>
                 <td><?= $series->createdAt()->format('d.m.Y H:i') ?></td>
                 <td class="text-end">
-                    <a href="/series/<?= $series->id() ?>" class="btn btn-sm btn-outline-primary">Открыть</a>
-                    <a href="/series/<?= $series->id() ?>/edit" class="btn btn-sm btn-secondary">Изменить</a>
+                    <a href="/series/<?= $series->id() ?>" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a>
+                    <a href="/series/<?= $series->id() ?>/edit" class="btn btn-sm btn-secondary"><i class="bi bi-pencil"></i></a>
                     <form action="/series/<?= $series->id() ?>/delete" method="post" class="d-inline" onsubmit="return confirm('Удалить серию?')">
-                        <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+                        <button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button>
                     </form>
                 </td>
             </tr>

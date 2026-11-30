@@ -10,6 +10,7 @@ require BASE_PATH . '/src/Presentation/View/render.php';
 use App\Infrastructure\Database\PdoBookRepository;
 use App\Infrastructure\Database\PdoAuthorRepository;
 use App\Infrastructure\Database\PdoCountryRepository;
+use App\Infrastructure\Database\PdoLocationRepository;
 use App\Infrastructure\Database\PdoPublisherRepository;
 use App\Infrastructure\Database\PdoSeriesRepository;
 use App\Infrastructure\Database\PdoTranslatorRepository;
@@ -42,8 +43,9 @@ $publisherRepo = new PdoPublisherRepository($pdo);
 $seriesRepo = new PdoSeriesRepository($pdo);
 $translatorRepo = new PdoTranslatorRepository($pdo);
 $tagRepo = new PdoTagRepository($pdo);
+$locationRepo = new PdoLocationRepository($pdo);
 
-$bookController = new BookController($bookRepo, $authorRepo, $countryRepo, $publisherRepo, $seriesRepo, $translatorRepo, $tagRepo);
+$bookController = new BookController($bookRepo, $authorRepo, $countryRepo, $publisherRepo, $seriesRepo, $translatorRepo, $tagRepo, $locationRepo);
 $authorController = new AuthorController($bookRepo, $authorRepo);
 $countryController = new CountryController($countryRepo);
 $publisherController = new PublisherController($publisherRepo, $bookRepo, $authorRepo);

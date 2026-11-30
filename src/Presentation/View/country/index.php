@@ -24,9 +24,9 @@
                 <td><?= htmlspecialchars($country->name()) ?></td>
                 <td><?= $country->createdAt()->format('d.m.Y H:i') ?></td>
                 <td class="text-end">
-                    <a href="/countries/<?= $country->id() ?>/edit" class="btn btn-sm btn-secondary">Изменить</a>
+                    <a href="/countries/<?= $country->id() ?>/edit" class="btn btn-sm btn-secondary"><i class="bi bi-pencil"></i></a>
                     <form action="/countries/<?= $country->id() ?>/delete" method="post" class="d-inline" onsubmit="return confirm('Удалить страну?')">
-                        <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+                        <button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button>
                     </form>
                 </td>
             </tr>

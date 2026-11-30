@@ -14,6 +14,8 @@ use App\Infrastructure\Database\PdoPublisherRepository;
 use App\Infrastructure\Database\PdoSeriesRepository;
 use App\Infrastructure\Database\PdoTranslatorRepository;
 use App\Infrastructure\Database\PdoTagRepository;
+use App\Infrastructure\Database\PdoLocationRepository;
+
 use App\Presentation\Router;
 
 
@@ -28,6 +30,7 @@ final class BookController
         public readonly PdoSeriesRepository $seriesRepo,
         public readonly PdoTranslatorRepository $translatorRepo,
         public readonly PdoTagRepository $tagRepo,
+        private readonly PdoLocationRepository $locationRepo,
     ){
     }
     public function index():void {
@@ -159,6 +162,10 @@ final class BookController
         $publisher = $book->publisherId() !== null ? $this->publisherRepo->findById($book->publisherId()) : null;
         $series = $book->seriesId() !== null ? $this->seriesRepo->findById($book->seriesId()) : null;
 
+        $location = $book->locationId() !== null
+            ? $this->locationRepo->findById($book->locationId())
+            : null;
+
         $data = [
             'book' => $book,
             'title' => $title,
@@ -168,6 +175,7 @@ final class BookController
             'authorsById' => $authorsById,
             'translatorsById' => $translatorsById,
             'tagsById' => $tagsById,
+            'location' => $location,
         ];
         $content = render('book/show', $data);
 
@@ -187,6 +195,7 @@ final class BookController
             'translators' => $this->translatorRepo->all(),
             'tags' => $this->tagRepo->all(),
             'series' => $this->seriesRepo->all(),
+            'locations' => $this->locationRepo->all(),
             'errors' => []
         ];
 
@@ -294,6 +303,7 @@ final class BookController
             'translators' => $this->translatorRepo->all(),
             'tags' => $this->tagRepo->all(),
             'series' => $this->seriesRepo->all(),
+            'locations' => $this->locationRepo->all(),
             'errors' => []
         ];
 

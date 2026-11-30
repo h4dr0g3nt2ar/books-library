@@ -77,6 +77,7 @@ final class PdoBookRepository implements BookRepositoryInterface
             seriesId: $row['series_id'] !== null ? (int) $row['series_id'] : null,
             translatorIds: \array_map('intval', $translatorIds),
             tagIds: \array_map('intval', $tagIds),
+            locationId: $row['location_id'] !== null ? (int) $row['location_id'] : null,
             createdAt: new \DateTimeImmutable($row['created_at']),
             updatedAt: new \DateTimeImmutable($row['updated_at']),
         );
@@ -208,8 +209,8 @@ final class PdoBookRepository implements BookRepositoryInterface
     }
     private function insertBook(Book $book): void {
         $stmt = $this->pdo->prepare(
-            "INSERT INTO books (title, year, description, binding, pages, print_run, isbn, country_id, publisher_id, series_id, created_at, updated_at) 
-            VALUES (:title, :year, :description, :binding, :pages, :print_run, :isbn, :country_id, :publisher_id, :series_id, :created_at, :updated_at)");
+            "INSERT INTO books (title, year, description, binding, pages, print_run, isbn, country_id, publisher_id, series_id, location_id, created_at, updated_at) 
+            VALUES (:title, :year, :description, :binding, :pages, :print_run, :isbn, :country_id, :publisher_id, :series_id, :location_id, :created_at, :updated_at)");
         $stmt->execute(
             [
                 'title' => $book->title(),
@@ -222,6 +223,7 @@ final class PdoBookRepository implements BookRepositoryInterface
                 'country_id' => $book->countryId(),
                 'publisher_id' => $book->publisherId(),
                 'series_id' => $book->seriesId(),
+                'location_id' => $book->locationId(),
                 'created_at' => $book->createdAt()->format('Y-m-d H:i:s'),
                 'updated_at' => $book->updatedAt()->format('Y-m-d H:i:s')
             ]
@@ -232,7 +234,7 @@ final class PdoBookRepository implements BookRepositoryInterface
     private function updateBook(Book $book): void {
         $stmt = $this->pdo->prepare(
             "UPDATE books SET title = :title, year = :year, description = :description, binding = :binding, pages = :pages, print_run = :print_run, isbn = :isbn,
-                 country_id = :country_id, publisher_id = :publisher_id, series_id = :series_id, updated_at = :updated_at
+                 country_id = :country_id, publisher_id = :publisher_id, series_id = :series_id, location_id = :location_id, updated_at = :updated_at
             WHERE id = :id
         ");
         $stmt->execute(
@@ -248,6 +250,7 @@ final class PdoBookRepository implements BookRepositoryInterface
                 'country_id' => $book->countryId(),
                 'publisher_id' => $book->publisherId(),
                 'series_id' => $book->seriesId(),
+                'location_id' => $book->locationId(),
                 'updated_at' => $book->updatedAt()->format('Y-m-d H:i:s')
             ]
         );

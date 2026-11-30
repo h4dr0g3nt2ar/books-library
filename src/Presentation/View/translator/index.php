@@ -24,10 +24,10 @@
                 <td><a href="/translators/<?= $translator->id() ?>"><?= htmlspecialchars($translator->name()) ?></a></td>
                 <td><?= $translator->createdAt()->format('d.m.Y H:i') ?></td>
                 <td class="text-end">
-                    <a href="/translators/<?= $translator->id() ?>" class="btn btn-sm btn-outline-primary">Открыть</a>
-                    <a href="/translators/<?= $translator->id() ?>/edit" class="btn btn-sm btn-secondary">Изменить</a>
+                    <a href="/translators/<?= $translator->id() ?>" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a>
+                    <a href="/translators/<?= $translator->id() ?>/edit" class="btn btn-sm btn-secondary"><i class="bi bi-pencil"></i></a>
                     <form action="/translators/<?= $translator->id() ?>/delete" method="post" class="d-inline" onsubmit="return confirm('Удалить переводчика?')">
-                        <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+                        <button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button>
                     </form>
                 </td>
             </tr>

@@ -30,10 +30,10 @@
                 <td><?=$author->createdAt()->format('d.m.Y H:i:s')?></td>
                 <td><?=$author->updatedAt()->format('d.m.Y H:i:s')?></td>
                 <td class="text-end">
-                    <a href="/authors/<?= $author->id() ?>" class="btn btn-sm btn-outline-primary">Открыть</a>
-                    <a href="/authors/<?= $author->id()?>/edit" class="btn btn-sm btn-secondary">Изменить</a>
+                    <a href="/authors/<?= $author->id() ?>" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a>
+                    <a href="/authors/<?= $author->id()?>/edit" class="btn btn-sm btn-secondary"><i class="bi bi-pencil"></i></a>
                     <form method="post" action="/authors/<?= $author->id() ?>/delete" class="d-inline" onsubmit="return confirm('Удалить автора?')">
-                        <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+                        <button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button>
                     </form>
                 </td>
             </tr>

@@ -133,6 +133,18 @@
             <div class="col-sm-9"><?= htmlspecialchars($book->isbn() ?? '—') ?></div>
         </div>
 
+        <!-- Местоположение -->
+        <div class="row mb-3">
+            <div class="col-sm-3 text-muted">Местоположение:</div>
+            <div class="col-sm-9">
+                <?php if ($location !== null): ?>
+                    <?= htmlspecialchars($location->label()) ?>
+                <?php else: ?>
+                    —
+                <?php endif; ?>
+            </div>
+        </div>
+
         <!-- Описание -->
         <div class="row mb-3">
             <div class="col-sm-3 text-muted">Описание:</div>
