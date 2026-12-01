@@ -12,6 +12,7 @@ final class Author
         private ?string $description,
         private ?int $birthYear,
         private ?int $deathYear,
+        private ?int $countryId,
         private \DateTimeImmutable $createdAt,
         private \DateTimeImmutable $updatedAt
     ) {
@@ -24,6 +25,7 @@ final class Author
         ?string $description = null,
         ?int $birthYear = null,
         ?int $deathYear = null,
+        ?int $countryId = null,
     ): self {
         $now = new \DateTimeImmutable();
         return new self(
@@ -32,6 +34,7 @@ final class Author
             description: $description,
             birthYear: $birthYear,
             deathYear: $deathYear,
+            countryId: $countryId,
             createdAt: $now,
             updatedAt: $now
         );
@@ -43,6 +46,7 @@ final class Author
         ?string $description,
         ?int $birthYear,
         ?int $deathYear,
+        ?int $countryId,
         \DateTimeImmutable $createdAt,
         \DateTimeImmutable $updatedAt
     ): self{
@@ -52,6 +56,7 @@ final class Author
             description: $description,
             birthYear: $birthYear,
             deathYear: $deathYear,
+            countryId: $countryId,
             createdAt: $createdAt,
             updatedAt: $updatedAt
         );
@@ -127,6 +132,13 @@ final class Author
         $this->deathYear = $deathYear;
         $this->updatedAt = new \DateTimeImmutable();
     }
+    public function changeCountry(?int $newCountryId): void{
+        if($newCountryId !== null && $newCountryId <= 0){
+            throw new \InvalidArgumentException('Country cannot be empty');
+        }
+        $this->countryId = $newCountryId;
+        $this->updatedAt = new \DateTimeImmutable();
+    }
     public function id():int {
         return $this->id;
     }
@@ -141,6 +153,9 @@ final class Author
     }
     public function deathYear(): ?int{
         return $this->deathYear;
+    }
+    public function countryId(): ?int{
+        return $this->countryId;
     }
     public function createdAt(): \DateTimeImmutable{
         return $this->createdAt;

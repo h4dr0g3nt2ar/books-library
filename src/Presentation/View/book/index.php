@@ -73,7 +73,7 @@
                 </select>
             </div>
             <div class="col-md-4">
-                <label class="form-label small text-muted">Страна</label>
+                <label class="form-label small text-muted">Страна издания</label>
                 <select name="country_id" class="form-select<?= $isActive('country_id') ? ' border-success' : '' ?>">
                     <option value="">Все страны</option>
                     <?php foreach ($allCountries as $country): ?>

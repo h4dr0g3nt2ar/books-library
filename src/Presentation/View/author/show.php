@@ -26,7 +26,16 @@
                 </div>
             </div>
         <?php endif; ?>
-
+        <div class="row mb-3">
+            <div class="col-sm-3 text-muted">Страна:</div>
+            <div class="col-sm-9">
+                <?php if ($country !== null): ?>
+                    <?= $country->name() ?>
+                <?else:?>
+                    <em class="text-muted">Страна не указана</em>
+                <?php endif; ?>
+            </div>
+        </div>
         <div class="row mb-3">
             <div class="col-sm-3 text-muted">Описание:</div>
             <div class="col-sm-9">

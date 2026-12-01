@@ -19,11 +19,19 @@
         <input type="text" name="name" id="name" class="form-control" required
                value="<?= $author !== null ? htmlspecialchars($author->name()) : '' ?>">
     </div>
-
     <div class="mb-3">
-        <label for="description" class="form-label">Описание</label>
-        <textarea name="description" id="description" class="form-control" rows="4"><?= $author !== null ? htmlspecialchars($author->description() ?? '') : '' ?></textarea>
+        <label for="country_id" class="form-label">Страна автора</label>
+        <select name="country_id" id="country_id" class="form-select js-select2">
+            <option value="">— Не указана —</option>
+            <?php foreach ($countries as $country): ?>
+                <option value="<?= $country->id() ?>"
+                        <?= $author !== null && $author->countryId() === $country->id() ? 'selected' : '' ?>>
+                    <?= htmlspecialchars($country->name()) ?>
+                </option>
+            <?php endforeach; ?>
+        </select>
     </div>
+
     <div class="row mb-3">
         <div class="col-md-6">
             <label for="birth_year" class="form-label">Год рождения</label>
@@ -37,6 +45,10 @@
                    placeholder="например, 1910"
                    value="<?= $author !== null && method_exists($author, 'deathYear') ? ($author->deathYear() ?? '') : '' ?>">
         </div>
+    </div>
+    <div class="mb-3">
+        <label for="description" class="form-label">Описание</label>
+        <textarea name="description" id="description" class="form-control" rows="4"><?= $author !== null ? htmlspecialchars($author->description() ?? '') : '' ?></textarea>
     </div>
     <button type="submit" class="btn btn-primary">Сохранить</button>
     <a href="/authors" class="btn btn-outline-secondary">Отмена</a>

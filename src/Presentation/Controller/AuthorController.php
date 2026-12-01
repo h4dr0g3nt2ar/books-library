@@ -5,22 +5,41 @@ namespace App\Presentation\Controller;
 use App\Domain\Author\Author;
 use App\Infrastructure\Database\PdoBookRepository;
 use App\Infrastructure\Database\PdoAuthorRepository;
+use App\Infrastructure\Database\PdoCountryRepository;
 
 class AuthorController
 {
     public function __construct(
         public readonly PdoBookRepository $bookRepo,
-        public readonly PdoAuthorRepository $authorRepo
+        public readonly PdoAuthorRepository $authorRepo,
+        public readonly PdoCountryRepository $countryRepo
     ){
     }
     public function index(): void {
         $authors = $this->authorRepo->all();
         $total = $this->authorRepo->count();
         $title = 'Список авторов';
+
+        $allCountryIds = [];
+        foreach ($authors as $author) {
+            if ($author->countryId() !== null) {
+                $allCountryIds[] = $author->countryId();
+            }
+        }
+        $allCountryIds = array_unique($allCountryIds);
+
+        $countries = $allCountryIds === []
+            ? []
+            : $this->countryRepo->findByIds($allCountryIds);
+        $countriesById = [];
+        foreach ($countries as $country) {
+            $countriesById[$country->id()] = $country;
+        }
         $data = [
             'authors' => $authors,
             'title' => $title,
-            'total' => $total
+            'total' => $total,
+            'countriesById' => $countriesById,
         ];
 
         $content = render('author/index', $data);
@@ -39,9 +58,14 @@ class AuthorController
 
         $title = $author->name();
 
+        $country = $author->countryId() !== null
+            ? $this->countryRepo->findById($author->countryId())
+            : null;
+
         $data = [
             'author' => $author,
             'title' => $title,
+            'country' => $country,
             'booksByAuthor' => $books
         ];
         $content = render('author/show', $data);
@@ -54,6 +78,7 @@ class AuthorController
         $data = [
             'author' => null,
             'title' => $title,
+            'countries' => $this->countryRepo->all(),
             'errors' => []
         ];
 
@@ -69,6 +94,7 @@ class AuthorController
         $description = $_POST['description'] ?? null;
         $birthYear = ($_POST['birth_year'] ?? '') !== '' ? (int) $_POST['birth_year'] : null;
         $deathYear = ($_POST['death_year'] ?? '') !== '' ? (int) $_POST['death_year'] : null;
+        $countryId = ($_POST['country_id'] ?? '') !== '' ? (int) $_POST['country_id'] : null;
         $errors = [];
 
         try {
@@ -76,6 +102,7 @@ class AuthorController
                 name: $name,
                 birthYear: $birthYear,
                 deathYear: $deathYear,
+                countryId: $countryId,
                 description: $description,
             );
         }catch (\InvalidArgumentException $e){
@@ -116,6 +143,7 @@ class AuthorController
         $data = [
             'author' => $author,
             'title' => $title,
+            'countries' => $this->countryRepo->all(),
             'errors' => []
         ];
 
@@ -138,12 +166,14 @@ class AuthorController
         $description = $_POST['description'] ?? '';
         $birthYear = ($_POST['birth_year'] ?? '') !== '' ? (int) $_POST['birth_year'] : null;
         $deathYear = ($_POST['death_year'] ?? '') !== '' ? (int) $_POST['death_year'] : null;
+        $countryId = ($_POST['country_id'] ?? '') !== '' ? (int) $_POST['country_id'] : null;
         $errors = [];
 
         try {
             $author->rename($name);
             $author->changeDescription($description);
             $author->changeLifeYears($birthYear, $deathYear);
+            $author->changeCountry($countryId);
 
         }catch (\InvalidArgumentException $e){
             $errors[] = $e->getMessage();

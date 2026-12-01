@@ -81,7 +81,7 @@
 
         <!-- Страна — БЕЗ ссылки -->
         <div class="row mb-3">
-            <div class="col-sm-3 text-muted">Страна:</div>
+            <div class="col-sm-3 text-muted">Страна издания:</div>
             <div class="col-sm-9"><?= $country !== null ? htmlspecialchars($country->name()) : '—' ?></div>
         </div>
 

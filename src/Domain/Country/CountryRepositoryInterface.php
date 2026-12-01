@@ -15,4 +15,7 @@ interface CountryRepositoryInterface
 
     public function delete(Country $country): void;
     public function count(): int;
+
+    /** @param int[] $ids  @return Country[] */
+    public function findByIds(array $ids): array;
 }

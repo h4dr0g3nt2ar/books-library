@@ -46,7 +46,7 @@ $tagRepo = new PdoTagRepository($pdo);
 $locationRepo = new PdoLocationRepository($pdo);
 
 $bookController = new BookController($bookRepo, $authorRepo, $countryRepo, $publisherRepo, $seriesRepo, $translatorRepo, $tagRepo, $locationRepo);
-$authorController = new AuthorController($bookRepo, $authorRepo);
+$authorController = new AuthorController($bookRepo, $authorRepo, $countryRepo);
 $countryController = new CountryController($countryRepo);
 $publisherController = new PublisherController($publisherRepo, $bookRepo, $authorRepo);
 $seriesController = new SeriesController($seriesRepo, $bookRepo, $authorRepo);

@@ -56,7 +56,7 @@
     <!-- Страна, Издательство, Серия -->
     <div class="row mb-3">
         <div class="col-md-4">
-            <label for="country_id" class="form-label">Страна</label>
+            <label for="country_id" class="form-label">Страна издания</label>
             <select name="country_id" id="country_id" class="form-select">
                 <option value="">— Не указана —</option>
                 <?php foreach ($countries as $country): ?>

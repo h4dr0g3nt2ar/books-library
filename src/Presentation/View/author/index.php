@@ -16,6 +16,7 @@
             <th>ID</th>
             <th>Имя</th>
             <th>Годы жизни</th>
+            <th>Страна автора</th>
             <th>Дата создания</th>
             <th>Дата изменения</th>
             <th></th>
@@ -27,6 +28,13 @@
                 <td><?= $author->id() ?></td>
                 <td><a href="/authors/<?= $author->id() ?>"><?= htmlspecialchars($author->name()) ?></a></td>
                 <td><?=$author->birthYear()?> - <?=$author->deathYear() !== null ? $author->deathYear() : '...'?></td>
+                <td>
+                    <?php if ($author->countryId() !== null && isset($countriesById[$author->countryId()])): ?>
+                        <?= htmlspecialchars($countriesById[$author->countryId()]->name()) ?>
+                    <?php else: ?>
+                        —
+                    <?php endif; ?>
+                </td>
                 <td><?=$author->createdAt()->format('d.m.Y H:i:s')?></td>
                 <td><?=$author->updatedAt()->format('d.m.Y H:i:s')?></td>
                 <td class="text-end">
