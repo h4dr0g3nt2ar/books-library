@@ -98,7 +98,7 @@ final class BookController
         };
 
         $title = 'Список книг';
-        \App\Infrastructure\Debug\Debug::dtc($activeKeys, 'activeKeys');
+        //\App\Infrastructure\Debug\Debug::dtc($activeKeys, 'activeKeys');
         $data = [
             'books' => $books,
             'title' => $title,
@@ -229,7 +229,7 @@ final class BookController
         $translatorIds = array_map('intval', $_POST['translatorIds'] ?? []);
         $tagIds = array_map('intval', $_POST['tagIds'] ?? []);
 
-
+        $locationId = ($_POST['location_id'] ?? '') !== '' ? (int) $_POST['location_id'] : null;
 
         $errors = [];
 
@@ -249,7 +249,10 @@ final class BookController
                 authorIds: $authorIds,
 
                 translatorIds: $translatorIds,
-                tagIds: $tagIds
+                tagIds: $tagIds,
+
+                locationId: $locationId
+
             );
         }catch (\InvalidArgumentException $e){
             $errors[] = $e->getMessage();
@@ -346,6 +349,9 @@ final class BookController
         $publisherId = ($_POST['publisher_id'] ?? '') !== '' ? (int) $_POST['publisher_id'] : null;
         $seriesId    = ($_POST['series_id'] ?? '') !== '' ? (int) $_POST['series_id'] : null;
 
+        $locationId = ($_POST['location_id'] ?? '') !== '' ? (int) $_POST['location_id'] : null;
+
+
         $errors = [];
 
         try {
@@ -359,7 +365,7 @@ final class BookController
             $book->changeCountry($countryId);
             $book->changePublisher($publisherId);
             $book->changeSeries($seriesId);
-
+            $book->changeLocation($locationId);
 
             $authorIdsByBook = $book->authorIds();
 
