@@ -90,6 +90,8 @@ final class Book
             translatorIds: $translatorIds,
             tagIds: $tagIds,
 
+            locationId: $locationId,
+
             createdAt: $now,
             updatedAt: $now
         );
