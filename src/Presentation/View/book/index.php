@@ -40,6 +40,18 @@
                 </select>
             </div>
             <div class="col-md-4">
+                <label class="form-label small text-muted">Страна автора</label>
+                <select name="author_country_id" class="form-select js-select2 <?= in_array('author_country_id', $activeKeys, true) ? 'border-success' : '' ?>">
+                    <option value="">Все страны авторов</option>
+                    <?php foreach ($allCountries as $country): ?>
+                        <option value="<?= $country->id() ?>"
+                            <?= $filters['author_country_id'] === $country->id() ? 'selected' : '' ?>>
+                            <?= htmlspecialchars($country->name()) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div class="col-md-4">
                 <label class="form-label small text-muted">Издательство</label>
                 <select name="publisher_id" class="form-select js-select2<?= $isActive('publisher_id') ? ' border-success' : '' ?>">
                     <option value="">Все издательства</option>
@@ -121,6 +133,7 @@
         <colgroup>
             <col style="width: 60px;">    <!-- ID -->
             <col>                          <!-- Название -->
+            <col style="width: 80px;">    <!-- Издательство -->
             <col style="width: 80px;">    <!-- Год -->
             <col style="width: 250px;">   <!-- Авторы -->
             <col style="width: 140px;">   <!-- Дата создания -->
@@ -130,6 +143,7 @@
         <tr>
             <th>ID</th>
             <th>Название</th>
+            <th>Издательство</th>
             <th>Год</th>
             <th>Авторы</th>
             <th>Дата создания</th>
@@ -141,17 +155,36 @@
             <tr>
                 <td><?= $book->id() ?></td>
                 <td><a href="/books/<?= $book->id() ?>"><?= htmlspecialchars($book->title()) ?></a></td>
-                <td><?= $book->year() ?></td>
+
+                <td class="text-truncate" title="<?= isset($publishersById[$book->publisherId() ?? 0]) ? htmlspecialchars($publishersById[$book->publisherId()]->name()) : '' ?>">
+                    <?php if ($book->publisherId() !== null && isset($publishersById[$book->publisherId()])): ?>
+                        <a href="/publishers/<?= $publishersById[$book->publisherId()]->id() ?>">
+                            <?= htmlspecialchars($publishersById[$book->publisherId()]->name()) ?>
+                        </a>
+                    <?php else: ?>
+                        —
+                    <?php endif; ?>
+                </td>
+                <td><a href="/books?year_from=<?=$book->year()?>&year_to=<?=$book->year()?>"><?= $book->year() ?></a></td>
+
                 <td>
                     <?php
                     $names = [];
-                    foreach ($book->authorIds() as $authorId) {
+                    $countAuthors = \count($book->authorIds());
+                    foreach ($book->authorIds() as $authorIndex => $authorId) {
                         if (isset($authorsById[$authorId])) {
                             $names[] = htmlspecialchars($authorsById[$authorId]->name());
+                            ?>
+
+                            <a href="/authors/<?= $authorsById[$authorId]->id() ?>">
+                                <?= htmlspecialchars($authorsById[$authorId]->name());?>
+                            </a>
+
+                            <?if($countAuthors != $authorIndex+1) echo ', ';
                         }
                     }
-                    echo $names === [] ? '—' : implode(', ', $names);
                     ?>
+
                 </td>
                 <td><?= $book->createdAt()->format('d.m.Y H:i') ?></td>
                 <td class="text-end">

@@ -45,9 +45,8 @@ final class BookController
             'year_from'    => ($_GET['year_from'] ?? '') !== '' ? (int) $_GET['year_from'] : null,
             'year_to'      => ($_GET['year_to'] ?? '') !== '' ? (int) $_GET['year_to'] : null,
             'binding'      => $_GET['binding'] ?? '',
+            'author_country_id' => (int) ($_GET['author_country_id'] ?? 0),
         ];
-
-
 
         $page = max(1, (int) ($_GET['page'] ?? 1));
         $perPage = 20;
@@ -77,9 +76,27 @@ final class BookController
         foreach($authors as $author){
             $authorsById[$author->id()] = $author;
         }
+
+        $allPublisherIds = [];
+        foreach ($books as $book) {
+            if ($book->publisherId() !== null) {
+                $allPublisherIds[] = $book->publisherId();
+            }
+        }
+        $allPublisherIds = array_unique($allPublisherIds);
+        $publishers = $allPublisherIds === []
+            ? []
+            : $this->publisherRepo->findByIds($allPublisherIds);
+
+        $publishersById = [];
+        foreach ($publishers as $publisher) {
+            $publishersById[$publisher->id()] = $publisher;
+        }
+
         $allAuthors    = $this->authorRepo->all();
         $allCountries  = $this->countryRepo->all();
         $allPublishers = $this->publisherRepo->all();
+
         $allSeries     = $this->seriesRepo->all();
         $allTags       = $this->tagRepo->all();
 
@@ -109,6 +126,7 @@ final class BookController
             'activeKeys' => $activeKeys,
             'isActive' => $isActive,
             'allAuthors' => $allAuthors,
+            'publishersById' => $publishersById,
             'allCountries' => $allCountries,
             'allPublishers' => $allPublishers,
             'allSeries' => $allSeries,
@@ -512,6 +530,16 @@ final class BookController
         }
         if($filters['binding'] !== ''){
             $active[] = ['key' => 'binding', 'label' => 'Переплет: ' . $filters['binding']];
+        }
+        if (($filters['author_country_id'] ?? 0) > 0) {
+            $name = '?';
+            foreach ($refs['countries'] as $c) {
+                if ($c->id() === $filters['author_country_id']) {
+                    $name = $c->name();
+                    break;
+                }
+            }
+            $active[] = ['key' => 'author_country_id', 'label' => 'Страна автора: ' . $name];
         }
         return $active;
     }

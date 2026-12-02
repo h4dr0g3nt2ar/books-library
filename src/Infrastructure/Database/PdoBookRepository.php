@@ -349,6 +349,17 @@ final class PdoBookRepository implements BookRepositoryInterface
             $conditions[] = 'EXISTS (SELECT 1 FROM book_tag WHERE book_tag.book_id = books.id AND book_tag.tag_id = :tag_id)';
             $params[':tag_id'] = $tagId;
         }
+        $authorCountryId = (int)($filters['author_country_id']  ?? 0);
+        if ($authorCountryId > 0) {
+            $conditions[] = 'EXISTS (
+                SELECT 1 FROM book_author ba
+                JOIN authors a ON a.id = ba.author_id
+                WHERE ba.book_id = books.id
+                  AND a.country_id = :author_country_id
+            )';
+            $params[':author_country_id'] = $authorCountryId;
+        }
+
         $whereSql = $conditions === [] ? '' : 'WHERE ' . \implode(' AND ', $conditions);
         return [$whereSql, $params];
     }

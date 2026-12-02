@@ -8,6 +8,9 @@ interface PublisherRepositoryInterface
     public function save(Publisher $publisher): void;
     public function findById(int $id): ?Publisher;
 
+    /** @param int[] $ids  @return Publisher[] */
+    public function findByIds(array $ids): array;
+
     /**
      * @return Publisher[]
      */
@@ -15,4 +18,7 @@ interface PublisherRepositoryInterface
 
     public function delete(Publisher $publisher): void;
     public function count(): int;
+
+
+
 }
