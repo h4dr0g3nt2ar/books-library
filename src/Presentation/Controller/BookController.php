@@ -143,6 +143,20 @@ final class BookController
             $authorsById[$author->id()] = $author;
         }
 
+        $allAuthorCountryIds = [];
+        foreach($authors as $author){
+            if($author->countryId() !== null){
+                $allAuthorCountryIds[] = $author->countryId();
+            }
+        }
+        $allAuthorCountryIds = array_unique($allAuthorCountryIds);
+        $authorCountries = $allAuthorCountryIds = [] ? [] : $this->countryRepo->findByIds($allAuthorCountryIds);
+
+        $authorCountriesById = [];
+        foreach($authorCountries as $authorCountry){
+            $authorCountriesById[$authorCountry->id()] = $authorCountry;
+        }
+
         $translators = $this->translatorRepo->findByIds($book->translatorIds());
         $translatorsById = [];
 
@@ -176,6 +190,7 @@ final class BookController
             'translatorsById' => $translatorsById,
             'tagsById' => $tagsById,
             'location' => $location,
+            'authorCountriesById' => $authorCountriesById,
         ];
         $content = render('book/show', $data);
 

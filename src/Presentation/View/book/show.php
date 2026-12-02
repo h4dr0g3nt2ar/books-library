@@ -18,11 +18,22 @@
                 <?php
                 $authorLinks = [];
                 foreach ($book->authorIds() as $authorId) {
-                    if (isset($authorsById[$authorId])) {
-                        $authorLinks[] = '<a href="/authors/' . $authorsById[$authorId]->id() . '">'
-                                . htmlspecialchars($authorsById[$authorId]->name())
-                                . '</a>';
+                    if (!isset($authorsById[$authorId])) {
+                        continue;
                     }
+                    $author = $authorsById[$authorId];
+
+                    $link = '<a href="/authors/' . $author->id() . '">'
+                            . htmlspecialchars($author->name())
+                            . '</a>';
+
+                    // Страна автора — в скобках
+                    if ($author->countryId() !== null && isset($authorCountriesById[$author->countryId()])) {
+                        $countryName = htmlspecialchars($authorCountriesById[$author->countryId()]->name());
+                        $link .= ' <span class="text-muted">(' . $countryName . ')</span>';
+                    }
+
+                    $authorLinks[] = $link;
                 }
                 echo $authorLinks === [] ? '—' : implode(', ', $authorLinks);
                 ?>
