@@ -15,14 +15,23 @@ final class TagController
         private readonly PdoAuthorRepository $authorRepo
     ){ }
     public function index(): void{
-        $tags = $this->tagRepo->all();
+
+        $page = max(1, (int) ($_GET['page'] ?? 1));
+        $perPage = 20;
+        $offset = ($page - 1) * $perPage;
+
+        $tags = $this->tagRepo->all($perPage, $offset);
         $total = $this->tagRepo->count();
+
+        $totalPages = (int) ceil($total / $perPage);
 
         $title = 'Список тегов';
         $data = [
             'tags' => $tags,
             'title' => $title,
             'total' => $total,
+            'currentPage' => $page,
+            'totalPages' => $totalPages,
         ];
 
         $content = render('tag/index', $data);

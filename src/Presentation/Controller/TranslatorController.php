@@ -15,14 +15,22 @@ final class TranslatorController
         private readonly PdoAuthorRepository $authorRepo
     ){ }
     public function index(): void{
-        $translators = $this->translatorRepo->all();
+        $page = max(1, (int) ($_GET['page'] ?? 1));
+        $perPage = 20;
+        $offset = ($page - 1) * $perPage;
+
+        $translators = $this->translatorRepo->all($perPage, $offset);
         $total = $this->translatorRepo->count();
+
+        $totalPages = (int) ceil($total / $perPage);
 
         $title = 'Список переводчиков';
         $data = [
             'translators' => $translators,
             'title' => $title,
             'total' => $total,
+            'currentPage' => $page,
+            'totalPages' => $totalPages,
         ];
 
         $content = render('translator/index', $data);

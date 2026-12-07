@@ -48,5 +48,11 @@
         <?php endforeach; ?>
         </tbody>
     </table>
+
+    <?= render('partials/pagination', [
+            'currentPage' => $currentPage,
+            'totalPages' => $totalPages,
+            'baseUrl' => '/authors',
+    ]) ?>
 <?php endif; ?>
 

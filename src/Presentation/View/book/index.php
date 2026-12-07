@@ -169,22 +169,40 @@
 
                 <td>
                     <?php
-                    $names = [];
-                    $countAuthors = \count($book->authorIds());
-                    foreach ($book->authorIds() as $authorIndex => $authorId) {
+                    $authorLinks = [];
+                    foreach ($book->authorIds() as $authorId) {
                         if (isset($authorsById[$authorId])) {
-                            $names[] = htmlspecialchars($authorsById[$authorId]->name());
-                            ?>
-
-                            <a href="/authors/<?= $authorsById[$authorId]->id() ?>">
-                                <?= htmlspecialchars($authorsById[$authorId]->name());?>
-                            </a>
-
-                            <?if($countAuthors != $authorIndex+1) echo ', ';
+                            $author = $authorsById[$authorId];
+                            $authorLinks[] = '<a href="/authors/' . $author->id() . '">'
+                                    . htmlspecialchars($author->name())
+                                    . '</a>';
                         }
                     }
+
+                    $total = count($authorLinks);
+                    $visible = 2;
                     ?>
 
+                    <?php if ($total === 0): ?>
+                        —
+                    <?php elseif ($total <= $visible): ?>
+                        <?= implode(', ', $authorLinks) ?>
+                    <?php else: ?>
+                        <?= implode(', ', array_slice($authorLinks, 0, $visible)) ?>
+
+                        <a href="#more-authors-<?= $book->id() ?>"
+                           data-bs-toggle="collapse"
+                           aria-expanded="false"
+                           class="text-decoration-none more-authors-link"
+                           data-target-link="more-authors-link-<?= $book->id() ?>"
+                           id="more-authors-link-<?= $book->id() ?>">
+                            , и ещё <?= $total - $visible ?>
+                        </a>
+
+                        <div class="collapse" id="more-authors-<?= $book->id() ?>">
+                            , <?= implode(', ', array_slice($authorLinks, $visible)) ?>
+                        </div>
+                    <?php endif; ?>
                 </td>
                 <td><?= $book->createdAt()->format('d.m.Y H:i') ?></td>
                 <td class="text-end">
@@ -198,38 +216,35 @@
         <?php endforeach; ?>
         </tbody>
     </table>
-    <?php if ($totalPages > 1): ?>
-        <nav aria-label="Пагинация книг">
-            <ul class="pagination justify-content-center">
-                <!-- Назад -->
-                <li class="page-item <?= $currentPage <= 1 ? 'disabled' : '' ?>">
-                    <?php if ($currentPage > 1): ?>
-                        <a class="page-link" href="<?= htmlspecialchars($buildPageUrl($currentPage - 1)) ?>">←</a>
-                    <?php else: ?>
-                        <span class="page-link">←</span>
-                    <?php endif; ?>
-                </li>
+    <?= render('partials/pagination', [
+            'currentPage' => $currentPage,
+            'totalPages' => $totalPages,
+            'baseUrl' => '/books',
+            'query' => array_filter($filters, function ($v) {
+                return $v !== null && $v !== '' && $v !== 0;
+            }),
+    ]) ?>
 
-                <!-- Номера -->
-                <?php for ($p = 1; $p <= $totalPages; $p++): ?>
-                    <?php if ($p === 1 || $p === $totalPages || abs($p - $currentPage) <= 2): ?>
-                        <li class="page-item <?= $p === $currentPage ? 'active' : '' ?>">
-                            <a class="page-link" href="<?= htmlspecialchars($buildPageUrl($p)) ?>"><?= $p ?></a>
-                        </li>
-                    <?php elseif (abs($p - $currentPage) === 3): ?>
-                        <li class="page-item disabled"><span class="page-link">…</span></li>
-                    <?php endif; ?>
-                <?php endfor; ?>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.more-authors-link').forEach(function (link) {
+            var target = document.querySelector(link.getAttribute('href'));
 
-                <!-- Вперёд -->
-                <li class="page-item <?= $currentPage >= $totalPages ? 'disabled' : '' ?>">
-                    <?php if ($currentPage < $totalPages): ?>
-                        <a class="page-link" href="<?= htmlspecialchars($buildPageUrl($currentPage + 1)) ?>">→</a>
-                    <?php else: ?>
-                        <span class="page-link">→</span>
-                    <?php endif; ?>
-                </li>
-            </ul>
-        </nav>
-    <?php endif; ?>
-<?php endif; ?>
+            if (!target) {
+                return;
+            }
+
+            // При раскрытии — скрываем ссылку
+            target.addEventListener('shown.bs.collapse', function () {
+                link.style.display = 'none';
+            });
+
+            // При сворачивании — показываем обратно
+            target.addEventListener('hidden.bs.collapse', function () {
+                link.style.display = '';
+            });
+        });
+    });
+</script>
+
+<?endif;?>

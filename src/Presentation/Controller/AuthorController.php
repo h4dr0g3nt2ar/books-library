@@ -16,8 +16,14 @@ class AuthorController
     ){
     }
     public function index(): void {
-        $authors = $this->authorRepo->all();
+
+        $page = max(1, (int) ($_GET['page'] ?? 1));
+        $perPage = 20;
+        $offset = ($page - 1) * $perPage;
+
+        $authors = $this->authorRepo->all($perPage, $offset);
         $total = $this->authorRepo->count();
+        $totalPages = (int) ceil($total / $perPage);
         $title = 'Список авторов';
 
         $allCountryIds = [];
@@ -39,6 +45,8 @@ class AuthorController
             'authors' => $authors,
             'title' => $title,
             'total' => $total,
+            'currentPage' => $page,
+            'totalPages' => $totalPages,
             'countriesById' => $countriesById,
         ];
 

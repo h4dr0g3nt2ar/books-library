@@ -33,4 +33,11 @@
         <?php endforeach; ?>
         </tbody>
     </table>
+
+    <?= render('partials/pagination', [
+            'currentPage' => $currentPage,
+            'totalPages' => $totalPages,
+            'baseUrl' => '/countries',
+    ]) ?>
+
 <?php endif; ?>

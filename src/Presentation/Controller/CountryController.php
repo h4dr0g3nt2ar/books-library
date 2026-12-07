@@ -11,14 +11,23 @@ final class CountryController
         private readonly PdoCountryRepository $countryRepo
     ){ }
     public function index(): void{
-        $countries = $this->countryRepo->all();
+
+        $page = max(1, (int) ($_GET['page'] ?? 1));
+        $perPage = 20;
+        $offset = ($page - 1) * $perPage;
+
+        $countries = $this->countryRepo->all($perPage, $offset);
         $total = $this->countryRepo->count();
+
+        $totalPages = (int) ceil($total / $perPage);
 
         $title = 'Список стран';
         $data = [
             'countries' => $countries,
             'title' => $title,
             'total' => $total,
+            'currentPage' => $page,
+            'totalPages' => $totalPages,
         ];
 
         $content = render('country/index', $data);

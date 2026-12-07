@@ -15,14 +15,22 @@ final class SeriesController
         private readonly PdoAuthorRepository $authorRepo
     ){ }
     public function index(): void{
-        $series = $this->seriesRepo->all();
+        $page = max(1, (int) ($_GET['page'] ?? 1));
+        $perPage = 20;
+        $offset = ($page - 1) * $perPage;
+
+        $series = $this->seriesRepo->all($perPage, $offset);
         $total = $this->seriesRepo->count();
+
+        $totalPages = (int) ceil($total / $perPage);
 
         $title = 'Список серий';
         $data = [
             'series' => $series,
             'title' => $title,
             'total' => $total,
+            'currentPage' => $page,
+            'totalPages' => $totalPages,
         ];
 
         $content = render('series/index', $data);
