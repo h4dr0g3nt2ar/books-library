@@ -178,6 +178,37 @@ final class PdoAuthorRepository implements AuthorRepositoryInterface
             'updated_at'  => $author->updatedAt()->format('Y-m-d H:i:s'),
         ]);
     }
+    public function topByBookCount(int $limit = 5): array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT a.*, COUNT(ba.book_id) AS book_count
+         FROM authors a
+         LEFT JOIN book_author ba ON ba.author_id = a.id
+         GROUP BY a.id
+         ORDER BY book_count DESC, a.name
+         LIMIT :limit'
+        );
+        $stmt->bindValue('limit', $limit, \PDO::PARAM_INT);
+        $stmt->execute();
+        $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC);
 
+        $result = [];
+        foreach ($rows as $row) {
+            $result[] = [
+                'author' => Author::reconstitute(
+                    id: (int)$row['id'],
+                    name: $row['name'],
+                    description: $row['description'],
+                    birthYear: $row['birth_year'],
+                    deathYear: $row['death_year'],
+                    countryId: (int)$row['country_id'],
+                    createdAt: new \DateTimeImmutable($row['created_at']),
+                    updatedAt: new \DateTimeImmutable($row['updated_at'])
+                ),
+                'bookCount' => (int) $row['book_count'],
+            ];
+        }
+        return $result;
+    }
 
 }

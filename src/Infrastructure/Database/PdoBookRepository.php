@@ -395,4 +395,15 @@ final class PdoBookRepository implements BookRepositoryInterface
         return $books;
     }
 
+    public function countByDecade(): array
+    {
+        $stmt = $this->pdo->query(
+            'SELECT (year DIV 10) * 10 AS decade, COUNT(*) AS cnt
+         FROM books
+         GROUP BY decade
+         ORDER BY decade'
+        );
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+    }
+
 }

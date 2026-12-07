@@ -24,6 +24,8 @@ use App\Presentation\Controller\SeriesController;
 use App\Presentation\Controller\TranslatorController;
 use App\Presentation\Controller\TagController;
 
+use App\Presentation\Controller\DashboardController;
+
 use App\Presentation\Router;
 
 $pdo = new \PDO(
@@ -52,6 +54,11 @@ $publisherController = new PublisherController($publisherRepo, $bookRepo, $autho
 $seriesController = new SeriesController($seriesRepo, $bookRepo, $authorRepo);
 $translatorController = new TranslatorController($translatorRepo, $bookRepo, $authorRepo);
 $tagController = new TagController($tagRepo, $bookRepo, $authorRepo);
+
+$dashboardController = new DashboardController(
+    $bookRepo, $authorRepo, $publisherRepo, $seriesRepo,
+    $countryRepo, $tagRepo, $translatorRepo, $locationRepo
+);
 
 $router = new Router();
 
@@ -224,6 +231,12 @@ $router->post('/tags/{id}/delete', function ($id) use ($tagController) {
 });
 $router->get('/tags/{id}', function ($id) use ($tagController) {
     $tagController->show((int) $id);
+});
+
+//dashboard
+
+$router->get('/', function () use ($dashboardController) {
+    $dashboardController->index();
 });
 
 $router->run($_SERVER['REQUEST_URI'], $_SERVER['REQUEST_METHOD']);
