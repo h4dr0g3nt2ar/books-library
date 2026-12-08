@@ -17,12 +17,19 @@ class AuthorController
     }
     public function index(): void {
 
+        $filters = [
+            'name' => isset($_GET['name']) ? trim($_GET['name']) : '',
+            'country_id' => isset($_GET['country_id']) ? intval($_GET['country_id']) : 0,
+            'year_from' => (isset($_GET['year_from']) && $_GET['year_from'] !== '') ? (int) $_GET['year_from'] : null,
+            'year_to' => (isset($_GET['year_to']) && $_GET['year_to'] !== '') ? (int) $_GET['year_to'] : null,
+        ];
+
         $page = max(1, (int) ($_GET['page'] ?? 1));
         $perPage = 20;
         $offset = ($page - 1) * $perPage;
 
-        $authors = $this->authorRepo->all($perPage, $offset);
-        $total = $this->authorRepo->count();
+        $authors = $this->authorRepo->search($filters, $perPage, $offset);
+        $total = $this->authorRepo->countWithFilters($filters);
         $totalPages = (int) ceil($total / $perPage);
         $title = 'Список авторов';
 
@@ -41,13 +48,42 @@ class AuthorController
         foreach ($countries as $country) {
             $countriesById[$country->id()] = $country;
         }
+
+        $allCountries = $this->countryRepo->all();
+        $activeFilters = [];
+
+        if($filters['name'] !== ''){
+            $activeFilters[] = ['key' => 'name', 'label' => 'Имя: «' . $filters['name'] . '»'];
+        }
+
+        if ($filters['country_id'] > 0) {
+            $countryName = '?';
+            foreach ($allCountries as $c) {
+                if ($c->id() === $filters['country_id']) {
+                    $countryName = $c->name();
+
+                    break;
+                }
+            }
+            $activeFilters[] = ['key' => 'country_id', 'label' => 'Страна: ' . $countryName];
+        }
+        if ($filters['year_from'] !== null || $filters['year_to'] !== null) {
+            $label = 'Годы: ' . ($filters['year_from'] !== null ? $filters['year_from'] : '…')
+                . '–' . ($filters['year_to'] !== null ? $filters['year_to'] : '…');
+            $activeFilters[] = ['key' => 'year', 'label' => $label];
+        }
+
+
         $data = [
             'authors' => $authors,
             'title' => $title,
             'total' => $total,
+            'filters' => $filters,
+            'activeFilters' => $activeFilters,
             'currentPage' => $page,
             'totalPages' => $totalPages,
             'countriesById' => $countriesById,
+            'allCountries' => $allCountries,
         ];
 
         $content = render('author/index', $data);

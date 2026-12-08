@@ -28,17 +28,7 @@ final class PdoAuthorRepository implements AuthorRepositoryInterface
             return null;
         }
 
-        $author =  Author::reconstitute(
-            id: (int)$row['id'],
-            name: $row['name'],
-            description: $row['description'],
-            birthYear: $row['birth_year'],
-            deathYear: $row['death_year'],
-            countryId: $row['country_id'],
-            createdAt: new \DateTimeImmutable($row['created_at']),
-            updatedAt: new \DateTimeImmutable($row['updated_at'])
-        );
-        return $author;
+        return $this->authorFromRow($row);
     }
     public function findByIds(array $ids): array{
 
@@ -63,16 +53,7 @@ final class PdoAuthorRepository implements AuthorRepositoryInterface
         $authors = [];
 
         foreach($rows as $row){
-            $authors[]= Author::reconstitute(
-                id: (int)$row['id'],
-                name: $row['name'],
-                description: $row['description'],
-                birthYear: $row['birth_year'],
-                deathYear: $row['death_year'],
-                countryId: (int)$row['country_id'],
-                createdAt: new \DateTimeImmutable($row['created_at']),
-                updatedAt: new \DateTimeImmutable($row['updated_at'])
-            );
+            $authors[]= $this->authorFromRow($row);
         }
 
         return $authors;
@@ -87,17 +68,7 @@ final class PdoAuthorRepository implements AuthorRepositoryInterface
             return null;
         }
 
-        $author =  Author::reconstitute(
-            id: (int)$row['id'],
-            name: $row['name'],
-            description: $row['description'],
-            birthYear: $row['birth_year'],
-            deathYear: $row['death_year'],
-            countryId: (int)$row['country_id'],
-            createdAt: new \DateTimeImmutable($row['created_at']),
-            updatedAt: new \DateTimeImmutable($row['updated_at'])
-        );
-        return $author;
+        return $this->authorFromRow($row);
     }
     public function all(int $limit = 100, int $offset = 0): array
     {
@@ -114,16 +85,7 @@ final class PdoAuthorRepository implements AuthorRepositoryInterface
         $authors = [];
         foreach($rows as $row){
 
-            $authors[] = Author::reconstitute(
-                id: (int)$row['id'],
-                name: $row['name'],
-                description: $row['description'],
-                birthYear: $row['birth_year'],
-                deathYear: $row['death_year'],
-                countryId: (int)$row['country_id'],
-                createdAt: new \DateTimeImmutable($row['created_at']),
-                updatedAt: new \DateTimeImmutable($row['updated_at'])
-            );
+            $authors[] = $this->authorFromRow($row);
         }
         return $authors;
     }
@@ -195,20 +157,104 @@ final class PdoAuthorRepository implements AuthorRepositoryInterface
         $result = [];
         foreach ($rows as $row) {
             $result[] = [
-                'author' => Author::reconstitute(
-                    id: (int)$row['id'],
-                    name: $row['name'],
-                    description: $row['description'],
-                    birthYear: $row['birth_year'],
-                    deathYear: $row['death_year'],
-                    countryId: (int)$row['country_id'],
-                    createdAt: new \DateTimeImmutable($row['created_at']),
-                    updatedAt: new \DateTimeImmutable($row['updated_at'])
-                ),
+                'author' => $this->authorFromRow($row),
                 'bookCount' => (int) $row['book_count'],
             ];
         }
         return $result;
+    }
+
+    public function search(array $filters, int $limit = 100, int $offset = 0): array
+    {
+        [$whereSql, $params] = $this->buildWhere($filters);
+        $sql = "SELECT * FROM authors {$whereSql}
+                ORDER BY name ASC
+                LIMIT :limit OFFSET :offset";
+        $stmt = $this->pdo->prepare($sql);
+
+        foreach ($params as $key => $value) {
+            $stmt->bindValue($key, $value, \is_int($value) ? \PDO::PARAM_INT : \PDO::PARAM_STR);
+        }
+        $stmt->bindValue('limit', $limit, \PDO::PARAM_INT);
+        $stmt->bindValue('offset', $offset, \PDO::PARAM_INT);
+
+        $stmt->execute();
+        $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+
+        $authors = [];
+        foreach($rows as $row){
+            $authors[] = $this->authorFromRow($row);
+        }
+        return $authors;
+
+    }
+    public function countWithFilters($filters): int{
+        [$whereSql, $params] = $this->buildWhere($filters);
+        $sql = "SELECT COUNT(*) FROM authors {$whereSql}";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
+
+        return $stmt->fetchColumn();
+    }
+
+    private function buildWhere(array $filters): array{
+        $conditions = [];
+        $params = [];
+
+        $name = '';
+        if (isset($filters['name'])) {
+            $name = trim($filters['name']);
+            $conditions[] = "name LIKE :name";
+            $params[':name'] = '%' . \addslashes(\trim($filters['name'])) . '%';
+        }
+        $countryId = isset($filters['country_id']) ? (int) $filters['country_id'] : 0;
+
+        if($countryId > 0){
+            $conditions[] = "country_id = :country_id";
+            $params[':country_id'] = $countryId;
+        }
+        // Год жизни — жил в этот период (пересечение)
+        $yearFrom = isset($filters['year_from']) ? (int) $filters['year_from'] : null;
+        $yearTo = isset($filters['year_to']) ? (int) $filters['year_to'] : null;
+
+        if ($yearFrom !== null || $yearTo !== null) {
+            // Обе границы заданы
+            if ($yearFrom !== null && $yearTo !== null) {
+                $conditions[] = '(
+            birth_year IS NOT NULL AND birth_year <= :year_to_1
+            AND
+            (death_year IS NULL OR death_year >= :year_from_1)
+        )';
+                $params[':year_from_1'] = $yearFrom;
+                $params[':year_to_1'] = $yearTo;
+            }
+            // Только от
+            elseif ($yearFrom !== null) {
+                $conditions[] = 'birth_year IS NOT NULL AND (death_year IS NULL OR death_year >= :year_from_only)';
+                $params[':year_from_only'] = $yearFrom;
+            }
+            // Только до
+            elseif ($yearTo !== null) {
+                $conditions[] = '(birth_year IS NOT NULL AND birth_year <= :year_to_only)';
+                $params[':year_to_only'] = $yearTo;
+            }
+        }
+
+        $whereSql = $conditions === [] ? '' : ' WHERE ' . implode(' AND ', $conditions);
+
+        return [$whereSql, $params];
+    }
+    private function authorFromRow(array $row): Author{
+        return Author::reconstitute(
+            id: (int) $row['id'],
+            name: $row['name'],
+            description: $row['description'],
+            birthYear: $row['birth_year'] !== null ? (int) $row['birth_year'] : null,
+            deathYear: $row['death_year'] !== null ? (int) $row['death_year'] : null,
+            countryId: $row['country_id'] !== null ? (int) $row['country_id'] : null,
+            createdAt: new \DateTimeImmutable($row['created_at']),
+            updatedAt: new \DateTimeImmutable($row['updated_at']),
+        );
     }
 
 }

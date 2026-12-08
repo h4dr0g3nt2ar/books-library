@@ -24,4 +24,11 @@ interface BookRepositoryInterface
 
     /** @return Book[] */
     public function findBySeriesId(int $seriesId): array;
+    /**
+     * Последние добавленные книги (по createdAt DESC).
+     *
+     * @return Book[]
+     */
+    public function findRecent(int $limit = 5): array;
+
 }

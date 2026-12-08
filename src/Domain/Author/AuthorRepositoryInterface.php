@@ -16,4 +16,15 @@ interface AuthorRepositoryInterface
     public function all(int $limit = 100, int $offset = 0): array;
     public function delete(Author $author): void;
     public function count(): int;
+
+    /**
+     * Поиск авторов с фильтрами.
+     *
+     * @param array $filters ['name' => string, 'country_id' => int]
+     * @return Author[]
+     */
+    public function search(array $filters, int $limit = 100, int $offset = 0): array;
+
+    /** @param array $filters */
+    public function countWithFilters(array $filters): int;
 }

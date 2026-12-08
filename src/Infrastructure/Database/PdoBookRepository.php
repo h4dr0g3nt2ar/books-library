@@ -405,5 +405,15 @@ final class PdoBookRepository implements BookRepositoryInterface
         );
         return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
+    public function findRecent(int $limit = 5): array{
+        $stmt = $this->pdo->prepare(
+            'SELECT * FROM books ORDER BY id DESC LIMIT :limit'
+        );
+        $stmt->bindValue(':limit', $limit, \PDO::PARAM_INT);
+        $stmt->execute();
+        $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC);
 
+        return $this->loadBooksFromRows($rows);
+
+    }
 }

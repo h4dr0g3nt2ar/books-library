@@ -37,7 +37,7 @@ class DashboardController
             'translators' => $this->translatorRepo->count(),
         ];
 
-        $recentBooks = $this->bookRepo->all(5, 0);
+        $recentBooks = $this->bookRepo->findRecent(5);
 
         $authorIds = [];
         foreach($recentBooks as $book) {
