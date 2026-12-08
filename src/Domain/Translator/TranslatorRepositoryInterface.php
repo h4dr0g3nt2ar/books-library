@@ -15,4 +15,11 @@ interface TranslatorRepositoryInterface
 
     public function delete(Translator $translator): void;
     public function count(): int;
+    public function search(array $filters, int $limit = 100, int $offset = 0): array;
+
+    /** @param array $filters */
+    public function countWithFilters(array $filters): int;
+
+    /** @param int[] $ids  @return Translator[] */
+    public function findByIds(array $ids): array;
 }

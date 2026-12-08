@@ -2,7 +2,44 @@
     <h1><?= htmlspecialchars($title) ?></h1>
     <a href="/translators/create" class="btn btn-success">+ Добавить переводчика</a>
 </div>
+<!-- Форма фильтров -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" action="/translators" class="row g-2">
+            <div class="col-md-9">
+                <label class="form-label small text-muted">Название</label>
+                <input type="text" name="name" class="form-control"
+                       placeholder="Поиск по названию..."
+                       value="<?= htmlspecialchars($filters['name']) ?>">
+            </div>
+            <div class="col-md-3 d-flex align-items-end gap-2">
+                <button type="submit" class="btn btn-primary">Найти</button>
+                <a href="/translators" class="btn btn-outline-secondary">Сбросить</a>
+            </div>
+        </form>
+    </div>
+</div>
 
+<!-- Бейджи активных фильтров -->
+<?php if ($activeFilters !== []): ?>
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <span class="text-muted">Фильтры:</span>
+        <?php foreach ($activeFilters as $filter): ?>
+            <?php
+            $params = $filters;
+            unset($params[$filter['key']]);
+            $query = array_filter($params, function ($v) {
+                return $v !== null && $v !== '' && $v !== 0;
+            });
+            $url = '/translators' . ($query === [] ? '' : '?' . http_build_query($query));
+            ?>
+            <a href="<?= htmlspecialchars($url) ?>" class="badge bg-primary text-decoration-none">
+                <?= htmlspecialchars($filter['label']) ?> ✕
+            </a>
+        <?php endforeach; ?>
+        <a href="/translators" class="btn btn-sm btn-link">Сбросить всё</a>
+    </div>
+<?php endif; ?>
 <?php if ($translators === []): ?>
     <div class="alert alert-info">Пока нет переводчиков.</div>
 <?php else: ?>

@@ -15,14 +15,24 @@ final class TranslatorController
         private readonly PdoAuthorRepository $authorRepo
     ){ }
     public function index(): void{
+
+        $filters = [
+            'name' => isset($_GET['name']) ? trim($_GET['name']) : '',
+        ];
+
         $page = max(1, (int) ($_GET['page'] ?? 1));
         $perPage = 20;
         $offset = ($page - 1) * $perPage;
 
-        $translators = $this->translatorRepo->all($perPage, $offset);
-        $total = $this->translatorRepo->count();
+        $translators = $this->translatorRepo->search($filters, $perPage, $offset);
+        $total = $this->translatorRepo->count($filters);
 
         $totalPages = (int) ceil($total / $perPage);
+
+        $activeFilters = [];
+        if ($filters['name'] !== '') {
+            $activeFilters[] = ['key' => 'name', 'label' => 'Название: «' . $filters['name'] . '»'];
+        }
 
         $title = 'Список переводчиков';
         $data = [
@@ -31,6 +41,8 @@ final class TranslatorController
             'total' => $total,
             'currentPage' => $page,
             'totalPages' => $totalPages,
+            'filters' => $filters,
+            'activeFilters' => $activeFilters,
         ];
 
         $content = render('translator/index', $data);
