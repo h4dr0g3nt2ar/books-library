@@ -146,4 +146,58 @@ final class PdoTagRepository implements TagRepositoryInterface
         $stmt->execute();
         return (int)$stmt->fetchColumn();
     }
+    public function search(array $filters, int $limit = 100, int $offset = 0): array{
+        [$whereSql, $params] = $this->buildWhere($filters);
+        $sql = "SELECT * FROM tags {$whereSql} ORDER BY name LIMIT :limit OFFSET :offset";
+
+        $stmt = $this->pdo->prepare($sql);
+        foreach($params as $key => $value){
+            $stmt->bindValue($key, $value, \PDO::PARAM_STR);
+        }
+        $stmt->bindValue('limit', (int)$limit, \PDO::PARAM_INT);
+        $stmt->bindValue('offset', (int)$offset, \PDO::PARAM_INT);
+        $stmt->execute();
+        $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+        return $this->tagsFromRows($rows);
+    }
+    public function countWithFilters(array $filters): int{
+        [$whereSql, $params] = $this->buildWhere($filters);
+        $stmt = $this->pdo->prepare(
+            "SELECT COUNT(*) FROM tags {$whereSql}"
+        );
+        $stmt->execute($params);
+        return (int)$stmt->fetchColumn();
+    }
+    private function buildWhere(array $filters): array{
+        $conditions = [];
+        $params = [];
+
+        $name = '';
+        if (isset($filters['name'])) {
+            $name = trim($filters['name']);
+            $conditions[] = "name LIKE :name";
+            $params[':name'] = '%' . \addslashes(\trim($filters['name'])) . '%';
+        }
+        $whereSql = $conditions === [] ? '' : 'WHERE ' . implode(' AND ', $conditions);
+        return [$whereSql, $params];
+    }
+    private function tagFromRow(array $row): Tag
+    {
+        return Tag::reconstitute(
+            id: (int) $row['id'],
+            name: $row['name'],
+            description: $row['description'],
+            createdAt: new \DateTimeImmutable($row['created_at']),
+            updatedAt: new \DateTimeImmutable($row['updated_at']),
+        );
+    }
+
+    private function tagsFromRows(array $rows): array
+    {
+        $tags = [];
+        foreach ($rows as $row) {
+            $tags[] = $this->tagFromRow($row);
+        }
+        return $tags;
+    }
 }

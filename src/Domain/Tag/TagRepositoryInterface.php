@@ -15,4 +15,12 @@ interface TagRepositoryInterface
 
     public function delete(Tag $tag): void;
     public function count(): int;
+
+    public function search(array $filters, int $limit = 100, int $offset = 0): array;
+
+    /** @param array $filters */
+    public function countWithFilters(array $filters): int;
+
+    /** @param int[] $ids  @return Tag[] */
+    public function findByIds(array $ids): array;
 }

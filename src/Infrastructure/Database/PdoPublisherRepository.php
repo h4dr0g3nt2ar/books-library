@@ -61,13 +61,7 @@ final class PdoPublisherRepository implements PublisherRepositoryInterface
             return null;
         }
 
-        return Publisher::reconstitute(
-            id: (int)$row['id'],
-            name: $row['name'],
-            description: $row['description'],
-            createdAt: new \DateTimeImmutable($row['created_at']),
-            updatedAt: new \DateTimeImmutable($row['updated_at'])
-        );
+        return $this->publisherFromRow($row);
     }
     public function findByIds(array $ids): array
     {
@@ -83,15 +77,8 @@ final class PdoPublisherRepository implements PublisherRepositoryInterface
         $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC);
 
         $publishers = [];
-        foreach ($rows as $row) {
-            $publishers[] = Publisher::reconstitute(
-                id: (int) $row['id'],
-                name: $row['name'],
-                description: $row['description'],
-                createdAt: new \DateTimeImmutable($row['created_at']),
-                updatedAt: new \DateTimeImmutable($row['updated_at']),
-            );
-        }
+        $publishers = $this->publishersFromRows($rows);
+
         return $publishers;
     }
     public function all(int $limit = 100, int $offset = 0): array{
@@ -106,15 +93,7 @@ final class PdoPublisherRepository implements PublisherRepositoryInterface
 
         $publishers = [];
 
-        foreach($rows as $row){
-            $publishers[] = Publisher::reconstitute(
-                id: (int)$row['id'],
-                name: $row['name'],
-                description: $row['description'],
-                createdAt: new \DateTimeImmutable($row['created_at']),
-                updatedAt: new \DateTimeImmutable($row['updated_at'])
-            );
-        }
+        $publishers = $this->publishersFromRows($rows);
 
         return $publishers;
     }
@@ -154,18 +133,61 @@ final class PdoPublisherRepository implements PublisherRepositoryInterface
         $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC);
 
         $result = [];
-        foreach ($rows as $row) {
-            $result[] = [
-                'author' => Author::reconstitute(
-                    id: (int)$row['id'],
-                    name: $row['name'],
-                    description: $row['description'],
-                    createdAt: new \DateTimeImmutable($row['created_at']),
-                    updatedAt: new \DateTimeImmutable($row['updated_at'])
-                ),
-                'bookCount' => (int) $row['book_count'],
-            ];
-        }
+        $result = $this->publishersFromRows($rows);
         return $result;
+    }
+    public function search(array $filters, int $limit = 100, int $offset = 0): array{
+        [$whereSql, $params] = $this->buildWhere($filters);
+        $sql = "SELECT * FROM publishers {$whereSql} ORDER BY name LIMIT :limit OFFSET :offset";
+
+        $stmt = $this->pdo->prepare($sql);
+        foreach($params as $key => $value){
+            $stmt->bindValue($key, $value, \PDO::PARAM_STR);
+        }
+        $stmt->bindValue('limit', (int)$limit, \PDO::PARAM_INT);
+        $stmt->bindValue('offset', (int)$offset, \PDO::PARAM_INT);
+        $stmt->execute();
+        $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+        return $this->publishersFromRows($rows);
+    }
+    public function countWithFilters(array $filters): int{
+        [$whereSql, $params] = $this->buildWhere($filters);
+        $stmt = $this->pdo->prepare(
+            "SELECT COUNT(*) FROM publishers {$whereSql}"
+        );
+        $stmt->execute($params);
+        return (int)$stmt->fetchColumn();
+    }
+    private function buildWhere(array $filters): array{
+        $conditions = [];
+        $params = [];
+
+        $name = '';
+        if (isset($filters['name'])) {
+            $name = trim($filters['name']);
+            $conditions[] = "name LIKE :name";
+            $params[':name'] = '%' . \addslashes(\trim($filters['name'])) . '%';
+        }
+        $whereSql = $conditions === [] ? '' : 'WHERE ' . implode(' AND ', $conditions);
+        return [$whereSql, $params];
+    }
+    private function publisherFromRow(array $row): Publisher
+    {
+        return Publisher::reconstitute(
+            id: (int) $row['id'],
+            name: $row['name'],
+            description: $row['description'],
+            createdAt: new \DateTimeImmutable($row['created_at']),
+            updatedAt: new \DateTimeImmutable($row['updated_at']),
+        );
+    }
+
+    private function publishersFromRows(array $rows): array
+    {
+        $publishers = [];
+        foreach ($rows as $row) {
+            $publishers[] = $this->publisherFromRow($row);
+        }
+        return $publishers;
     }
 }

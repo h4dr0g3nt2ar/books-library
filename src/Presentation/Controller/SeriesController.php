@@ -15,14 +15,23 @@ final class SeriesController
         private readonly PdoAuthorRepository $authorRepo
     ){ }
     public function index(): void{
+        $filters = [
+            'name' => isset($_GET['name']) ? trim($_GET['name']) : '',
+        ];
+
         $page = max(1, (int) ($_GET['page'] ?? 1));
         $perPage = 20;
         $offset = ($page - 1) * $perPage;
 
-        $series = $this->seriesRepo->all($perPage, $offset);
-        $total = $this->seriesRepo->count();
+        $series = $this->seriesRepo->search($filters, $perPage, $offset);
+        $total = $this->seriesRepo->countWithFilters($filters);
 
         $totalPages = (int) ceil($total / $perPage);
+
+        $activeFilters = [];
+        if ($filters['name'] !== '') {
+            $activeFilters[] = ['key' => 'name', 'label' => 'Название: «' . $filters['name'] . '»'];
+        }
 
         $title = 'Список серий';
         $data = [
@@ -31,6 +40,8 @@ final class SeriesController
             'total' => $total,
             'currentPage' => $page,
             'totalPages' => $totalPages,
+            'activeFilters' => $activeFilters,
+            'filters' => $filters,
         ];
 
         $content = render('series/index', $data);
