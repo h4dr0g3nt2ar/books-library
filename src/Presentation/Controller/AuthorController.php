@@ -141,6 +141,11 @@ class AuthorController
         $countryId = ($_POST['country_id'] ?? '') !== '' ? (int) $_POST['country_id'] : null;
         $errors = [];
 
+        $photoPath = null;
+        if (isset($_FILES['photo']) && $_FILES['photo']['error'] === UPLOAD_ERR_OK) {
+            $photoPath = $this->imageService->saveAuthorPhoto($_FILES['photo']);
+        }
+
         try {
             $author = Author::create(
                 name: $name,
@@ -148,6 +153,7 @@ class AuthorController
                 deathYear: $deathYear,
                 countryId: $countryId,
                 description: $description,
+                photoPath: $photoPath,
             );
         }catch (\InvalidArgumentException $e){
             $errors[] = $e->getMessage();
