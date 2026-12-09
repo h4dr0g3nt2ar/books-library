@@ -19,6 +19,18 @@
         <input type="text" name="name" id="name" class="form-control" required
                value="<?= $author !== null ? htmlspecialchars($author->name()) : '' ?>">
     </div>
+
+    <div class="mb-3">
+        <label class="form-label">Фото автора</label>
+        <input type="file" name="photo" class="form-control" accept="image/*">
+        <?php if ($author !== null && $author->photoPath() !== null): ?>
+            <div class="mt-2">
+                <img src="/<?= htmlspecialchars($author->photoPath()) ?>"
+                     alt="Текущее фото"
+                     style="max-height: 100px;">
+            </div>
+        <?php endif; ?>
+    </div>
     <div class="mb-3">
         <label for="country_id" class="form-label">Страна автора</label>
         <select name="country_id" id="country_id" class="form-select js-select2">
@@ -54,16 +66,6 @@
     <a href="/authors" class="btn btn-outline-secondary">Отмена</a>
 
 
-    <div class="mb-3">
-        <label class="form-label">Фото автора</label>
-        <input type="file" name="photo" class="form-control" accept="image/*">
-        <?php if ($author !== null && $author->photoPath() !== null): ?>
-            <div class="mt-2">
-                <img src="/<?= htmlspecialchars($author->photoPath()) ?>"
-                     alt="Текущее фото"
-                     style="max-height: 100px;">
-            </div>
-        <?php endif; ?>
-    </div>
+
 
 </form>
