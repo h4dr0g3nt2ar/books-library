@@ -15,6 +15,7 @@ use App\Infrastructure\Database\PdoPublisherRepository;
 use App\Infrastructure\Database\PdoSeriesRepository;
 use App\Infrastructure\Database\PdoTranslatorRepository;
 use App\Infrastructure\Database\PdoTagRepository;
+use App\Infrastructure\Image\ImageService;
 
 use App\Presentation\Controller\BookController;
 use App\Presentation\Controller\AuthorController;
@@ -46,9 +47,10 @@ $seriesRepo = new PdoSeriesRepository($pdo);
 $translatorRepo = new PdoTranslatorRepository($pdo);
 $tagRepo = new PdoTagRepository($pdo);
 $locationRepo = new PdoLocationRepository($pdo);
+$imageService = new ImageService(BASE_PATH . '/public/uploads', 300, 300);
 
 $bookController = new BookController($bookRepo, $authorRepo, $countryRepo, $publisherRepo, $seriesRepo, $translatorRepo, $tagRepo, $locationRepo);
-$authorController = new AuthorController($bookRepo, $authorRepo, $countryRepo);
+$authorController = new AuthorController($bookRepo, $authorRepo, $countryRepo, $imageService);
 $countryController = new CountryController($countryRepo);
 $publisherController = new PublisherController($publisherRepo, $bookRepo, $authorRepo);
 $seriesController = new SeriesController($seriesRepo, $bookRepo, $authorRepo);

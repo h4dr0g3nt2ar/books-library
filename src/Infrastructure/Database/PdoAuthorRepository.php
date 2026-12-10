@@ -106,8 +106,8 @@ final class PdoAuthorRepository implements AuthorRepositoryInterface
     private function insertAuthor(Author $author): void
     {
         $stmt = $this->pdo->prepare(
-            'INSERT INTO authors (name, description, birth_year, death_year, country_id, created_at, updated_at)
-         VALUES (:name, :description, :birth_year, :death_year, :country_id, :created_at, :updated_at)'
+            'INSERT INTO authors (name, description, birth_year, death_year, country_id, photo_path, created_at, updated_at)
+         VALUES (:name, :description, :birth_year, :death_year, :country_id, :photo_path, :created_at, :updated_at)'
         );
         $stmt->execute([
             'name'        => $author->name(),
@@ -115,6 +115,7 @@ final class PdoAuthorRepository implements AuthorRepositoryInterface
             'birth_year'  => $author->birthYear(),
             'death_year'  => $author->deathYear(),
             'country_id'  => $author->countryId(),
+            'photo_path'  => $author->photoPath(),
             'created_at'  => $author->createdAt()->format('Y-m-d H:i:s'),
             'updated_at'  => $author->updatedAt()->format('Y-m-d H:i:s'),
         ]);
@@ -127,6 +128,7 @@ final class PdoAuthorRepository implements AuthorRepositoryInterface
          SET name = :name, description = :description,
              birth_year = :birth_year, death_year = :death_year,
              country_id = :country_id, 
+             photo_path = :photo_path,
              updated_at = :updated_at
          WHERE id = :id'
         );
@@ -137,6 +139,7 @@ final class PdoAuthorRepository implements AuthorRepositoryInterface
             'birth_year'  => $author->birthYear(),
             'death_year'  => $author->deathYear(),
             'country_id'  => $author->countryId(),
+            'photo_path'  => $author->photoPath(),
             'updated_at'  => $author->updatedAt()->format('Y-m-d H:i:s'),
         ]);
     }
@@ -252,6 +255,7 @@ final class PdoAuthorRepository implements AuthorRepositoryInterface
             birthYear: $row['birth_year'] !== null ? (int) $row['birth_year'] : null,
             deathYear: $row['death_year'] !== null ? (int) $row['death_year'] : null,
             countryId: $row['country_id'] !== null ? (int) $row['country_id'] : null,
+            photoPath: $row['photo_path'],
             createdAt: new \DateTimeImmutable($row['created_at']),
             updatedAt: new \DateTimeImmutable($row['updated_at']),
         );

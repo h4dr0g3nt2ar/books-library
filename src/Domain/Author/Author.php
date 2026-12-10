@@ -13,6 +13,7 @@ final class Author
         private ?int $birthYear,
         private ?int $deathYear,
         private ?int $countryId,
+        private ?string $photoPath,
         private \DateTimeImmutable $createdAt,
         private \DateTimeImmutable $updatedAt
     ) {
@@ -26,6 +27,7 @@ final class Author
         ?int $birthYear = null,
         ?int $deathYear = null,
         ?int $countryId = null,
+        ?string $photoPath = null,
     ): self {
         $now = new \DateTimeImmutable();
         return new self(
@@ -35,6 +37,7 @@ final class Author
             birthYear: $birthYear,
             deathYear: $deathYear,
             countryId: $countryId,
+            photoPath: $photoPath,
             createdAt: $now,
             updatedAt: $now
         );
@@ -47,6 +50,7 @@ final class Author
         ?int $birthYear,
         ?int $deathYear,
         ?int $countryId,
+        ?string $photoPath,
         \DateTimeImmutable $createdAt,
         \DateTimeImmutable $updatedAt
     ): self{
@@ -57,6 +61,7 @@ final class Author
             birthYear: $birthYear,
             deathYear: $deathYear,
             countryId: $countryId,
+            photoPath: $photoPath,
             createdAt: $createdAt,
             updatedAt: $updatedAt
         );
@@ -109,6 +114,10 @@ final class Author
             );
         }
     }
+    public function photoPath(): ?string
+    {
+        return $this->photoPath;
+    }
     public function rename(string $newName): void{
         $this->validateName($newName);
         $this->name = \trim($newName);
@@ -137,6 +146,11 @@ final class Author
             throw new \InvalidArgumentException('Country cannot be empty');
         }
         $this->countryId = $newCountryId;
+        $this->updatedAt = new \DateTimeImmutable();
+    }
+    public function changePhotoPath(?string $newPhotoPath): void
+    {
+        $this->photoPath = $newPhotoPath;
         $this->updatedAt = new \DateTimeImmutable();
     }
     public function id():int {

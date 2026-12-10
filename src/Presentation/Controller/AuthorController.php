@@ -6,13 +6,15 @@ use App\Domain\Author\Author;
 use App\Infrastructure\Database\PdoBookRepository;
 use App\Infrastructure\Database\PdoAuthorRepository;
 use App\Infrastructure\Database\PdoCountryRepository;
+use App\Infrastructure\Image\ImageService;
 
 class AuthorController
 {
     public function __construct(
         public readonly PdoBookRepository $bookRepo,
         public readonly PdoAuthorRepository $authorRepo,
-        public readonly PdoCountryRepository $countryRepo
+        public readonly PdoCountryRepository $countryRepo,
+        public readonly ImageService $imageService
     ){
     }
     public function index(): void {
@@ -152,6 +154,7 @@ class AuthorController
                 birthYear: $birthYear,
                 deathYear: $deathYear,
                 countryId: $countryId,
+                photoPath: $photoPath,
                 description: $description,
                 photoPath: $photoPath,
             );
@@ -217,6 +220,12 @@ class AuthorController
         $birthYear = ($_POST['birth_year'] ?? '') !== '' ? (int) $_POST['birth_year'] : null;
         $deathYear = ($_POST['death_year'] ?? '') !== '' ? (int) $_POST['death_year'] : null;
         $countryId = ($_POST['country_id'] ?? '') !== '' ? (int) $_POST['country_id'] : null;
+
+        $photoPath = null;
+        if (isset($_FILES['photo']) && $_FILES['photo']['error'] === UPLOAD_ERR_OK) {
+            $photoPath = $this->imageService->saveAuthorPhoto($_FILES['photo']);
+        }
+
         $errors = [];
 
         try {
@@ -224,6 +233,7 @@ class AuthorController
             $author->changeDescription($description);
             $author->changeLifeYears($birthYear, $deathYear);
             $author->changeCountry($countryId);
+            $author->changePhotoPath($photoPath);
 
         }catch (\InvalidArgumentException $e){
             $errors[] = $e->getMessage();

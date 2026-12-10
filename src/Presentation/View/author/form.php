@@ -13,7 +13,7 @@
     </div>
 <?php endif; ?>
 
-<form method="post" action="<?= $author === null ? '/authors' : '/authors/' . $author->id() ?>">
+<form method="post" action="<?= $author === null ? '/authors' : '/authors/' . $author->id() ?>" enctype="multipart/form-data">
     <div class="mb-3">
         <label for="title" class="form-label">Имя автора</label>
         <input type="text" name="name" id="name" class="form-control" required
