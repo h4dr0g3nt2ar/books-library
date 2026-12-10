@@ -156,7 +156,6 @@ class AuthorController
                 countryId: $countryId,
                 photoPath: $photoPath,
                 description: $description,
-                photoPath: $photoPath,
             );
         }catch (\InvalidArgumentException $e){
             $errors[] = $e->getMessage();
