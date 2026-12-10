@@ -47,7 +47,7 @@ $seriesRepo = new PdoSeriesRepository($pdo);
 $translatorRepo = new PdoTranslatorRepository($pdo);
 $tagRepo = new PdoTagRepository($pdo);
 $locationRepo = new PdoLocationRepository($pdo);
-$imageService = new ImageService(BASE_PATH . '/public/uploads', 300, 300);
+$imageService = new ImageService(BASE_PATH . '/public/uploads', 500, 500);
 
 $bookController = new BookController($bookRepo, $authorRepo, $countryRepo, $publisherRepo, $seriesRepo, $translatorRepo, $tagRepo, $locationRepo);
 $authorController = new AuthorController($bookRepo, $authorRepo, $countryRepo, $imageService);

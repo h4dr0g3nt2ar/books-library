@@ -221,9 +221,18 @@ class AuthorController
         $deathYear = ($_POST['death_year'] ?? '') !== '' ? (int) $_POST['death_year'] : null;
         $countryId = ($_POST['country_id'] ?? '') !== '' ? (int) $_POST['country_id'] : null;
 
-        $photoPath = null;
+        $photoPath = $author->photoPath();
+
         if (isset($_FILES['photo']) && $_FILES['photo']['error'] === UPLOAD_ERR_OK) {
+            $oldPhotoPath = $author->photoPath();
             $photoPath = $this->imageService->saveAuthorPhoto($_FILES['photo']);
+
+            if ($oldPhotoPath !== null) {
+                $oldFile = BASE_PATH . '/public/' . $oldPhotoPath;
+                if (is_file($oldFile)) {
+                    unlink($oldFile);
+                }
+            }
         }
 
         $errors = [];

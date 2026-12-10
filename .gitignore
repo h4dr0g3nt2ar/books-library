@@ -5,4 +5,3 @@
 composer.phar
 *.log
 backtrace.txt
-/public/uploads/
