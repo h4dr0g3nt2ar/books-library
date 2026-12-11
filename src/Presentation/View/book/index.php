@@ -128,7 +128,16 @@
     </div>
 <?php else: ?>
     <p class="text-muted">Найдено книг: <?= $total ?></p>
-
+    <?php
+    $sortArrow = function (string $column) use ($sort, $dir): string {
+        if ($sort !== $column) {
+            return '<i class="bi bi-arrow-down-up text-muted small"></i>';
+        }
+        return $dir === 'asc'
+                ? '<i class="bi bi-arrow-up"></i>'
+                : '<i class="bi bi-arrow-down"></i>';
+    };
+    ?>
     <table class="table table-striped table-hover">
         <colgroup>
             <col style="width: 60px;">    <!-- ID -->
@@ -140,15 +149,38 @@
             <col style="width: 140px;">   <!-- Кнопки -->
         </colgroup>
         <thead>
+        <thead>
         <tr>
-            <th>ID</th>
-            <th>Название</th>
-            <th>Издательство</th>
-            <th>Год</th>
+            <th>
+                <a href="<?= htmlspecialchars(buildSortUrl('id', $filters, $sort, $dir)) ?>" class="text-decoration-none text-dark">
+                    ID <?= $sortArrow('id') ?>
+                </a>
+            </th>
+            <th>
+                <a href="<?= htmlspecialchars(buildSortUrl('title', $filters, $sort, $dir)) ?>" class="text-decoration-none text-dark">
+                    Название <?= $sortArrow('title') ?>
+                </a>
+            </th>
+            <th>
+                <a href="<?= htmlspecialchars(buildSortUrl('publisher', $filters, $sort, $dir)) ?>" class="text-decoration-none text-dark">
+                    Издательство <?= $sortArrow('publisher') ?>
+                </a>
+            </th>
+            <th>
+                <a href="<?= htmlspecialchars(buildSortUrl('year', $filters, $sort, $dir)) ?>" class="text-decoration-none text-dark">
+                    Год <?= $sortArrow('year') ?>
+                </a>
+            </th>
             <th>Авторы</th>
-            <th>Дата создания</th>
+
+            <th>
+                <a href="<?= htmlspecialchars(buildSortUrl('created_at', $filters, $sort, $dir)) ?>" class="text-decoration-none text-dark">
+                    Дата создания <?= $sortArrow('created_at') ?>
+                </a>
+            </th>
             <th></th>
         </tr>
+        </thead>
         </thead>
         <tbody>
         <?php foreach ($books as $book): ?>

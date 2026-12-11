@@ -48,11 +48,14 @@ final class BookController
             'author_country_id' => (int) ($_GET['author_country_id'] ?? 0),
         ];
 
+        $sort = $_GET['sort'] ?? 'id';
+        $dir = strtolower($_GET['dir'] ?? 'asc') === 'desc' ? 'desc' : 'asc';
+
         $page = max(1, (int) ($_GET['page'] ?? 1));
         $perPage = 20;
         $offset = ($page - 1) * $perPage;
 
-        $books = $this->bookRepo->search($filters, $perPage, $offset);
+        $books = $this->bookRepo->search($filters, $sort, $dir, $perPage, $offset);
 
         $total = $this->bookRepo->countWithFilters($filters);
         $totalPages = (int) ceil($total / $perPage);
@@ -136,7 +139,9 @@ final class BookController
             'perPage' => $perPage,
             'buildPageUrl' => function(int $p) use ($filters): string{
                 return $this->buildPageUrl($p, $filters);
-            }
+            },
+            'sort' => $sort,
+            'dir' => $dir,
         ];
 
         $content = render('book/index', $data);

@@ -31,4 +31,12 @@ interface BookRepositoryInterface
      */
     public function findRecent(int $limit = 5): array;
 
+    public function search(
+        array $filters,
+        string $sort = 'id',
+        string $dir = 'asc',
+        int $limit = 100,
+        int $offset = 0,
+    ): array;
+
 }

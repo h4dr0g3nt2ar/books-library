@@ -11,6 +11,13 @@ use PDO;
 
 final class PdoBookRepository implements BookRepositoryInterface
 {
+    private const ALLOWED_SORTS = [
+        'id' => 'books.id',
+        'title' => 'books.title',
+        'year' => 'books.year',
+        'created_at' => 'books.created_at',
+        'publisher' => 'publisher_name',
+    ];
     public function __construct(private readonly \PDO $pdo,){ }
     public function save(Book $book): void
     {
@@ -297,10 +304,20 @@ final class PdoBookRepository implements BookRepositoryInterface
             $stmt->execute(['book_id' => $book->id(), 'tag_id' => $tagId]);
         }
     }
-
-    public function search(array $filters, int $limit = 100, int $offset = 0): array{
+    public function search(array $filters, string $sort = 'id', string $dir = 'asc', int $limit = 100, int $offset = 0): array{
         [$whereSql, $params] = $this->buildWhere($filters);
-        $sql = "SELECT books . * FROM books {$whereSql} ORDER BY id DESC LIMIT :limit OFFSET :offset";
+
+        $sortColumn = self::ALLOWED_SORTS[$sort] ?? 'books.id';
+        $sortDir = strtolower($dir) === 'desc' ? 'DESC' : 'ASC';
+
+        $joinPublishers = '';
+        if($sortColumn === 'publisher_name'){
+            $joinPublishers = 'LEFT JOIN publishers ON books.publisher_id = publishers.id';
+            $sortColumn = 'publishers.name';
+        }
+
+        $sql = "SELECT books . * FROM books {$joinPublishers} {$whereSql} 
+                 ORDER BY {$sortColumn} {$sortDir} LIMIT :limit OFFSET :offset";
         $stmt = $this->pdo->prepare($sql);
 
         foreach ($params as $key => $value){
