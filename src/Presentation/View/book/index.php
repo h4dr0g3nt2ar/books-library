@@ -152,29 +152,29 @@
         <thead>
         <tr>
             <th>
-                <a href="<?= htmlspecialchars(buildSortUrl('id', $filters, $sort, $dir)) ?>" class="text-decoration-none text-dark">
+                <a href="<?= htmlspecialchars(buildSortUrl('/books', 'id', $filters, $sort, $dir)) ?>" class="text-decoration-none text-dark">
                     ID <?= $sortArrow('id') ?>
                 </a>
             </th>
             <th>
-                <a href="<?= htmlspecialchars(buildSortUrl('title', $filters, $sort, $dir)) ?>" class="text-decoration-none text-dark">
+                <a href="<?= htmlspecialchars(buildSortUrl('/books', 'title', $filters, $sort, $dir)) ?>" class="text-decoration-none text-dark">
                     Название <?= $sortArrow('title') ?>
                 </a>
             </th>
             <th>
-                <a href="<?= htmlspecialchars(buildSortUrl('publisher', $filters, $sort, $dir)) ?>" class="text-decoration-none text-dark">
+                <a href="<?= htmlspecialchars(buildSortUrl('/books', 'publisher', $filters, $sort, $dir)) ?>" class="text-decoration-none text-dark">
                     Издательство <?= $sortArrow('publisher') ?>
                 </a>
             </th>
             <th>
-                <a href="<?= htmlspecialchars(buildSortUrl('year', $filters, $sort, $dir)) ?>" class="text-decoration-none text-dark">
+                <a href="<?= htmlspecialchars(buildSortUrl('/books', 'year', $filters, $sort, $dir)) ?>" class="text-decoration-none text-dark">
                     Год <?= $sortArrow('year') ?>
                 </a>
             </th>
             <th>Авторы</th>
 
             <th>
-                <a href="<?= htmlspecialchars(buildSortUrl('created_at', $filters, $sort, $dir)) ?>" class="text-decoration-none text-dark">
+                <a href="<?= htmlspecialchars(buildSortUrl('/books', 'created_at', $filters, $sort, $dir)) ?>" class="text-decoration-none text-dark">
                     Дата создания <?= $sortArrow('created_at') ?>
                 </a>
             </th>

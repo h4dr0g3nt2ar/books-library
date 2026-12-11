@@ -30,7 +30,7 @@ function buildFilterUrl(array $filters, array $overrides = []): string
 
     return '/books' . ($params === [] ? '' : '?' . http_build_query($params));
 }
-function buildSortUrl(string $column, array $filters, string $currentSort, string $currentDir): string
+function buildSortUrl(string $basePath, string $column, array $filters, string $currentSort, string $currentDir): string
 {
     $params = $filters;
     $params['sort'] = $column;
@@ -43,5 +43,5 @@ function buildSortUrl(string $column, array $filters, string $currentSort, strin
             $clean[$key] = $value;
         }
     }
-    return '/books' . ($clean === [] ? '' : '?' . http_build_query($clean));
+    return $basePath . ($clean === [] ? '' : '?' . http_build_query($clean));
 }

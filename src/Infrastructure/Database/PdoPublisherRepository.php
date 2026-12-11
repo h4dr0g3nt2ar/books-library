@@ -8,6 +8,11 @@ use App\Domain\Publisher\PublisherRepositoryInterface;
 
 final class PdoPublisherRepository implements PublisherRepositoryInterface
 {
+    private const ALLOWED_SORTS = [
+        'id'         => 'publishers.id',
+        'name'       => 'publishers.name',
+        'created_at' => 'publishers.created_at',
+    ];
     public function __construct(private readonly \PDO $pdo){ }
 
     public function save(Publisher $publisher): void{
@@ -136,9 +141,15 @@ final class PdoPublisherRepository implements PublisherRepositoryInterface
         $result = $this->publishersFromRows($rows);
         return $result;
     }
-    public function search(array $filters, int $limit = 100, int $offset = 0): array{
+    public function search(array $filters, string $sort = 'id', string $dir = 'asc', int $limit = 100, int $offset = 0): array{
         [$whereSql, $params] = $this->buildWhere($filters);
-        $sql = "SELECT * FROM publishers {$whereSql} ORDER BY name LIMIT :limit OFFSET :offset";
+
+        $sortColumn = self::ALLOWED_SORTS[$sort] ?? 'authors.id';
+        $sortDir = strtolower($dir) === 'desc' ? 'DESC' : 'ASC';
+
+        $sql = "SELECT * FROM publishers {$whereSql} 
+         ORDER BY {$sortColumn} IS NULL, {$sortColumn} {$sortDir}
+         LIMIT :limit OFFSET :offset";
 
         $stmt = $this->pdo->prepare($sql);
         foreach($params as $key => $value){

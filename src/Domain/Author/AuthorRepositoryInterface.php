@@ -23,7 +23,13 @@ interface AuthorRepositoryInterface
      * @param array $filters ['name' => string, 'country_id' => int]
      * @return Author[]
      */
-    public function search(array $filters, int $limit = 100, int $offset = 0): array;
+    public function search(
+        array $filters,
+        string $sort = 'id',
+        string $dir = 'asc',
+        int $limit = 100,
+        int $offset = 0
+    ): array;
 
     /** @param array $filters */
     public function countWithFilters(array $filters): int;

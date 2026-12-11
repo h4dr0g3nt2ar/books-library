@@ -15,6 +15,10 @@ final class SeriesController
         private readonly PdoAuthorRepository $authorRepo
     ){ }
     public function index(): void{
+
+        $sort = $_GET['sort'] ?? 'id';
+        $dir = strtolower($_GET['dir'] ?? 'asc') === 'desc' ? 'desc' : 'asc';
+
         $filters = [
             'name' => isset($_GET['name']) ? trim($_GET['name']) : '',
         ];
@@ -23,7 +27,7 @@ final class SeriesController
         $perPage = 20;
         $offset = ($page - 1) * $perPage;
 
-        $series = $this->seriesRepo->search($filters, $perPage, $offset);
+        $series = $this->seriesRepo->search($filters, $sort, $dir, $perPage, $offset);
         $total = $this->seriesRepo->countWithFilters($filters);
 
         $totalPages = (int) ceil($total / $perPage);
@@ -42,6 +46,8 @@ final class SeriesController
             'totalPages' => $totalPages,
             'activeFilters' => $activeFilters,
             'filters' => $filters,
+            'sort' => $sort,
+            'dir' => $dir,
         ];
 
         $content = render('series/index', $data);

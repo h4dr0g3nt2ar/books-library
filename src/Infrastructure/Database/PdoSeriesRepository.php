@@ -8,6 +8,11 @@ use App\Domain\Series\SeriesRepositoryInterface;
 
 final class PdoSeriesRepository implements SeriesRepositoryInterface
 {
+    private const ALLOWED_SORTS = [
+        'id'         => 'series.id',
+        'name'       => 'series.name',
+        'created_at' => 'series.created_at',
+    ];
     public function __construct(private readonly \PDO $pdo){ }
 
     public function save(Series $series): void{
@@ -100,9 +105,15 @@ final class PdoSeriesRepository implements SeriesRepositoryInterface
         return (int)$stmt->fetchColumn();
     }
 
-    public function search(array $filters, int $limit = 100, int $offset = 0): array{
+    public function search(array $filters, string $sort = 'id', string $dir = 'asc', int $limit = 100, int $offset = 0): array{
         [$whereSql, $params] = $this->buildWhere($filters);
-        $sql = "SELECT * FROM series {$whereSql} ORDER BY name LIMIT :limit OFFSET :offset";
+
+        $sortColumn = self::ALLOWED_SORTS[$sort] ?? 'series.id';
+        $sortDir = strtolower($dir) === 'desc' ? 'DESC' : 'ASC';
+
+        $sql = "SELECT * FROM series {$whereSql} 
+         ORDER BY {$sortColumn} IS NULL, {$sortColumn} {$sortDir}
+         LIMIT :limit OFFSET :offset";
 
         $stmt = $this->pdo->prepare($sql);
         foreach($params as $key => $value){
@@ -129,7 +140,7 @@ final class PdoSeriesRepository implements SeriesRepositoryInterface
         $name = '';
         if (isset($filters['name'])) {
             $name = trim($filters['name']);
-            $conditions[] = "name LIKE :name";
+            $conditions[] = "series.name LIKE :name";
             $params[':name'] = '%' . \addslashes(\trim($filters['name'])) . '%';
         }
         $whereSql = $conditions === [] ? '' : 'WHERE ' . implode(' AND ', $conditions);

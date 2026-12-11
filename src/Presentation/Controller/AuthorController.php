@@ -19,6 +19,9 @@ class AuthorController
     }
     public function index(): void {
 
+        $sort = $_GET['sort'] ?? 'id';
+        $dir = strtolower($_GET['dir'] ?? 'asc') === 'desc' ? 'desc' : 'asc';
+
         $filters = [
             'name' => isset($_GET['name']) ? trim($_GET['name']) : '',
             'country_id' => isset($_GET['country_id']) ? intval($_GET['country_id']) : 0,
@@ -30,7 +33,7 @@ class AuthorController
         $perPage = 20;
         $offset = ($page - 1) * $perPage;
 
-        $authors = $this->authorRepo->search($filters, $perPage, $offset);
+        $authors = $this->authorRepo->search($filters, $sort, $dir, $perPage, $offset);
         $total = $this->authorRepo->countWithFilters($filters);
         $totalPages = (int) ceil($total / $perPage);
         $title = 'Список авторов';
@@ -86,6 +89,8 @@ class AuthorController
             'totalPages' => $totalPages,
             'countriesById' => $countriesById,
             'allCountries' => $allCountries,
+            'sort' => $sort,
+            'dir' => $dir,
         ];
 
         $content = render('author/index', $data);

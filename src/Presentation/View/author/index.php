@@ -74,16 +74,45 @@
     </div>
 <?php else: ?>
     <p class="text-muted">Всего авторов: <?= $total ?></p>
-
+    <?php
+    $sortArrow = function (string $column) use ($sort, $dir): string {
+        if ($sort !== $column) {
+            return '<i class="bi bi-arrow-down-up text-muted small"></i>';
+        }
+        return $dir === 'asc'
+                ? '<i class="bi bi-arrow-up"></i>'
+                : '<i class="bi bi-arrow-down"></i>';
+    };
+    ?>
     <table class="table table-striped">
         <thead>
         <tr>
-            <th>ID</th>
-            <th>Имя</th>
-            <th>Годы жизни</th>
-            <th>Страна автора</th>
-            <th>Дата создания</th>
-            <th>Дата изменения</th>
+            <th>
+                <a href="<?= htmlspecialchars(buildSortUrl('/authors', 'id', $filters, $sort, $dir)) ?>" class="text-decoration-none text-dark">
+                    ID <?= $sortArrow('id') ?>
+                </a>
+            </th>
+            <th>
+                <a href="<?= htmlspecialchars(buildSortUrl('/authors', 'name', $filters, $sort, $dir)) ?>" class="text-decoration-none text-dark">
+                    Имя <?= $sortArrow('name') ?>
+                </a>
+            </th>
+            <th>
+                <a href="<?= htmlspecialchars(buildSortUrl('/authors', 'birth_year', $filters, $sort, $dir)) ?>" class="text-decoration-none text-dark">
+                    Годы жизни <?= $sortArrow('birth_year') ?>
+                </a>
+            </th>
+            <th>
+                <a href="<?= htmlspecialchars(buildSortUrl('/authors', 'country', $filters, $sort, $dir)) ?>" class="text-decoration-none text-dark">
+                    Страна автора<?= $sortArrow('country') ?>
+                </a>
+            </th>
+            <th>
+                <a href="<?= htmlspecialchars(buildSortUrl('/authors', 'created_at', $filters, $sort, $dir)) ?>" class="text-decoration-none text-dark">
+                    Дата создания <?= $sortArrow('created_at') ?>
+                </a>
+            </th>
+            <?/*?><th>Дата изменения</th><?*/?>
             <th></th>
         </tr>
         </thead>
@@ -101,7 +130,7 @@
                     <?php endif; ?>
                 </td>
                 <td><?=$author->createdAt()->format('d.m.Y H:i:s')?></td>
-                <td><?=$author->updatedAt()->format('d.m.Y H:i:s')?></td>
+                <?/*?><td><?=$author->updatedAt()->format('d.m.Y H:i:s')?></td><?*/?>
                 <td class="text-end">
                     <a href="/authors/<?= $author->id() ?>" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a>
                     <a href="/authors/<?= $author->id()?>/edit" class="btn btn-sm btn-secondary"><i class="bi bi-pencil"></i></a>

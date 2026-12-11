@@ -16,6 +16,9 @@ final class PublisherController
     ){ }
     public function index(): void{
 
+        $sort = $_GET['sort'] ?? 'id';
+        $dir = strtolower($_GET['dir'] ?? 'asc') === 'desc' ? 'desc' : 'asc';
+
         $filters = [
             'name' => isset($_GET['name']) ? trim($_GET['name']) : '',
         ];
@@ -24,7 +27,7 @@ final class PublisherController
         $perPage = 20;
         $offset = ($page - 1) * $perPage;
 
-        $publishers = $this->publisherRepo->search($filters, $perPage, $offset);
+        $publishers = $this->publisherRepo->search($filters, $sort, $dir, $perPage, $offset);
         $total = $this->publisherRepo->countWithFilters($filters);
 
         $totalPages = (int) ceil($total / $perPage);
@@ -44,6 +47,8 @@ final class PublisherController
             'totalPages' => $totalPages,
             'activeFilters' => $activeFilters,
             'filters' => $filters,
+            'sort' => $sort,
+            'dir' => $dir,
         ];
 
         $content = render('publisher/index', $data);

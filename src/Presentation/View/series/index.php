@@ -44,13 +44,34 @@
     <div class="alert alert-info">Пока нет серий.</div>
 <?php else: ?>
     <p class="text-muted">Всего серий: <?= $total ?></p>
-
+    <?php
+    $sortArrow = function (string $column) use ($sort, $dir): string {
+        if ($sort !== $column) {
+            return '<i class="bi bi-arrow-down-up text-muted small"></i>';
+        }
+        return $dir === 'asc'
+                ? '<i class="bi bi-arrow-up"></i>'
+                : '<i class="bi bi-arrow-down"></i>';
+    };
+    ?>
     <table class="table table-striped table-hover">
         <thead>
         <tr>
-            <th>ID</th>
-            <th>Название</th>
-            <th>Добавлено</th>
+            <th>
+                <a href="<?= htmlspecialchars(buildSortUrl('/publishers', 'id', $filters, $sort, $dir)) ?>" class="text-decoration-none text-dark">
+                    ID <?= $sortArrow('id') ?>
+                </a>
+            </th>
+            <th>
+                <a href="<?= htmlspecialchars(buildSortUrl('/publishers', 'name', $filters, $sort, $dir)) ?>" class="text-decoration-none text-dark">
+                    Название <?= $sortArrow('name') ?>
+                </a>
+            </th>
+            <th>
+                <a href="<?= htmlspecialchars(buildSortUrl('/publishers', 'created_at', $filters, $sort, $dir)) ?>" class="text-decoration-none text-dark">
+                    Дата создания <?= $sortArrow('created_at') ?>
+                </a>
+            </th>
             <th></th>
         </tr>
         </thead>

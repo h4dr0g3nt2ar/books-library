@@ -9,6 +9,13 @@ use App\Domain\Author\AuthorRepositoryInterface;
 
 final class PdoAuthorRepository implements AuthorRepositoryInterface
 {
+    private const ALLOWED_SORTS = [
+        'id'         => 'authors.id',
+        'name'       => 'authors.name',
+        'birth_year' => 'authors.birth_year',
+        'country'    => 'country_name',
+        'created_at' => 'authors.created_at',
+    ];
     public function __construct(private readonly \PDO $pdo){ }
     public function save(Author $author): void
     {
@@ -167,12 +174,23 @@ final class PdoAuthorRepository implements AuthorRepositoryInterface
         return $result;
     }
 
-    public function search(array $filters, int $limit = 100, int $offset = 0): array
+    public function search(array $filters, string $sort = 'id', string $dir = 'asc', int $limit = 100, int $offset = 0): array
+
     {
         [$whereSql, $params] = $this->buildWhere($filters);
-        $sql = "SELECT * FROM authors {$whereSql}
-                ORDER BY name ASC
-                LIMIT :limit OFFSET :offset";
+
+        $sortColumn = self::ALLOWED_SORTS[$sort] ?? 'authors.id';
+        $sortDir = strtolower($dir) === 'desc' ? 'DESC' : 'ASC';
+
+        $joinCountry = '';
+        if ($sortColumn === 'country_name') {
+            $joinCountry = 'LEFT JOIN countries c ON c.id = authors.country_id';
+            $sortColumn = 'c.name';
+        }
+
+        $sql = "SELECT authors.* FROM authors {$joinCountry} {$whereSql}
+            ORDER BY {$sortColumn} IS NULL, {$sortColumn} {$sortDir}
+            LIMIT :limit OFFSET :offset";
         $stmt = $this->pdo->prepare($sql);
 
         foreach ($params as $key => $value) {
@@ -207,7 +225,7 @@ final class PdoAuthorRepository implements AuthorRepositoryInterface
         $name = '';
         if (isset($filters['name'])) {
             $name = trim($filters['name']);
-            $conditions[] = "name LIKE :name";
+            $conditions[] = "authors.name LIKE :name";
             $params[':name'] = '%' . \addslashes(\trim($filters['name'])) . '%';
         }
         $countryId = isset($filters['country_id']) ? (int) $filters['country_id'] : 0;
