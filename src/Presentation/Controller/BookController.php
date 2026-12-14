@@ -119,6 +119,9 @@ final class BookController
 
         $title = 'Список книг';
         //\App\Infrastructure\Debug\Debug::dtc($activeKeys, 'activeKeys');
+
+        $breadcrumbs = [['label' => 'Книги', 'url' => null]];
+
         $data = [
             'books' => $books,
             'title' => $title,
@@ -142,6 +145,7 @@ final class BookController
             },
             'sort' => $sort,
             'dir' => $dir,
+            'breadcrumbs' => $breadcrumbs,
         ];
 
         $content = render('book/index', $data);
@@ -203,6 +207,11 @@ final class BookController
             ? $this->locationRepo->findById($book->locationId())
             : null;
 
+        $breadcrumbs = [
+            ['label' => 'Книги', 'url' => '/books'],
+            ['label' => $book->title(), 'url' => null],
+        ];
+
         $data = [
             'book' => $book,
             'title' => $title,
@@ -214,6 +223,7 @@ final class BookController
             'tagsById' => $tagsById,
             'location' => $location,
             'authorCountriesById' => $authorCountriesById,
+            'breadcrumbs' => $breadcrumbs,
         ];
         $content = render('book/show', $data);
 
@@ -224,6 +234,12 @@ final class BookController
         $authors = $this->authorRepo->all();
 
         $title = 'Добавить книгу';
+
+        $breadcrumbs = [
+            ['label' => 'Книги', 'url' => '/books'],
+            ['label' => 'Добавить книгу', 'url' => null],
+        ];
+
         $data = [
             'book' => null,
             'title' => $title,
@@ -234,6 +250,7 @@ final class BookController
             'tags' => $this->tagRepo->all(),
             'series' => $this->seriesRepo->all(),
             'locations' => $this->locationRepo->all(),
+            'breadcrumbs' => $breadcrumbs,
             'errors' => []
         ];
 
@@ -335,6 +352,12 @@ final class BookController
         $authors = $this->authorRepo->all();
         $title = 'Редактировать книгу';
 
+        $breadcrumbs = [
+            ['label' => 'Книги', 'url' => '/books'],
+            ['label' => $book->title(), 'url' => '/books/' . $book->id()],
+            ['label' => 'Редактировать', 'url' => null],
+        ];
+
         $data = [
             'book' => $book,
             'title' => $title,
@@ -345,6 +368,7 @@ final class BookController
             'tags' => $this->tagRepo->all(),
             'series' => $this->seriesRepo->all(),
             'locations' => $this->locationRepo->all(),
+            'breadcrumbs' => $breadcrumbs,
             'errors' => []
         ];
 

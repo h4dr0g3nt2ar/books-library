@@ -51,6 +51,8 @@ $navItems = [
 </nav>
 
 <main class="container my-4">
+
+    <?php require BASE_PATH . '/src/Presentation/View/partials/breadcrumbs.php'; ?>
     <?= $content ?? '' ?>
 </main>
 

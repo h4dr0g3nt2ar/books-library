@@ -35,7 +35,7 @@ final class TagController
         if ($filters['name'] !== '') {
             $activeFilters[] = ['key' => 'name', 'label' => 'Название: «' . $filters['name'] . '»'];
         }
-
+        $breadcrumbs = [['label' => 'Теги', 'url' => null]];
         $data = [
             'tags' => $tags,
             'title' => $title,
@@ -44,6 +44,7 @@ final class TagController
             'totalPages' => $totalPages,
             'filters' => $filters,
             'activeFilters' => $activeFilters,
+            'breadcrumbs' => $breadcrumbs,
         ];
 
         $content = render('tag/index', $data);
@@ -76,20 +77,29 @@ final class TagController
         foreach ($authors as $author) {
             $authorsById[$author->id()] = $author;
         }
-
+        $breadcrumbs = [
+            ['label' => 'Теги', 'url' => '/tags'],
+            ['label' => $tag->name(), 'url' => null],
+        ];
         $content = render('tag/show', [
             'tag' => $tag,
             'books' => $books,
             'authorsById' => $authorsById,
             'title' => $tag->name(),
+            'breadcrumbs' => $breadcrumbs,
         ]);
         require BASE_PATH . '/src/Presentation/View/layout.php';
     }
     public function create(): void{
         $title = 'Добавить тег';
+        $breadcrumbs = [
+            ['label' => 'Теги', 'url' => '/tags'],
+            ['label' => 'Добавить тег', 'url' => null],
+        ];
         $data = [
             'tag' => null,
             'title' => $title,
+            'breadcrumbs' => $breadcrumbs,
             'errors' => []
         ];
 
@@ -140,6 +150,12 @@ final class TagController
             return;
         }
         $title = 'Редактировать тег';
+
+        $breadcrumbs = [
+            ['label' => 'Теги', 'url' => '/tags'],
+            ['label' => $tag->name(), 'url' => '/tags/' . $tag->id()],
+            ['label' => 'Редактировать', 'url' => null],
+        ];
 
         $data = [
             'tag' => $tag,

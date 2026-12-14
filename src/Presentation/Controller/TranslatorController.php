@@ -35,6 +35,9 @@ final class TranslatorController
         }
 
         $title = 'Список переводчиков';
+
+        $breadcrumbs = [['label' => 'Переводчики', 'url' => null]];
+
         $data = [
             'translators' => $translators,
             'title' => $title,
@@ -43,6 +46,7 @@ final class TranslatorController
             'totalPages' => $totalPages,
             'filters' => $filters,
             'activeFilters' => $activeFilters,
+            'breadcrumbs' => $breadcrumbs,
         ];
 
         $content = render('translator/index', $data);
@@ -69,11 +73,16 @@ final class TranslatorController
         foreach ($authors as $author) {
             $authorsById[$author->id()] = $author;
         }
+        $breadcrumbs = [
+            ['label' => 'Переводчики', 'url' => '/translators'],
+            ['label' => $translator->name(), 'url' => null],
+        ];
         $content = render('translator/show', [
                 'translator' => $translator,
                 'books' => $books,
                 'authorsById' => $authorsById,
                 'title' => $translator->name(),
+                'breadcrumbs' => $breadcrumbs,
             ]
         );
         require BASE_PATH . '/src/Presentation/View/layout.php';
@@ -81,9 +90,14 @@ final class TranslatorController
     }
     public function create(): void{
         $title = 'Добавить переводчика';
+        $breadcrumbs = [
+            ['label' => 'Переводчики', 'url' => '/translators'],
+            ['label' => 'Добавить переводчика', 'url' => null],
+        ];
         $data = [
             'translator' => null,
             'title' => $title,
+            'breadcrumbs' => $breadcrumbs,
             'errors' => []
         ];
 
@@ -134,10 +148,15 @@ final class TranslatorController
             return;
         }
         $title = 'Редактировать переводчика';
-
+        $breadcrumbs = [
+            ['label' => 'Переводчики', 'url' => '/translators'],
+            ['label' => $translator->name(), 'url' => '/translators/' . $translator->id()],
+            ['label' => 'Редактировать', 'url' => null],
+        ];
         $data = [
             'translator' => $translator,
             'title' => $title,
+            'breadcrumbs' => $breadcrumbs,
             'errors' => []
         ];
 

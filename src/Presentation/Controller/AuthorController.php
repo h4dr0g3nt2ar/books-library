@@ -77,7 +77,7 @@ class AuthorController
                 . '–' . ($filters['year_to'] !== null ? $filters['year_to'] : '…');
             $activeFilters[] = ['key' => 'year', 'label' => $label];
         }
-
+        $breadcrumbs = [['label' => 'Авторы', 'url' => null]];
 
         $data = [
             'authors' => $authors,
@@ -91,6 +91,7 @@ class AuthorController
             'allCountries' => $allCountries,
             'sort' => $sort,
             'dir' => $dir,
+            'breadcrumbs' => $breadcrumbs,
         ];
 
         $content = render('author/index', $data);
@@ -112,12 +113,16 @@ class AuthorController
         $country = $author->countryId() !== null
             ? $this->countryRepo->findById($author->countryId())
             : null;
-
+        $breadcrumbs = [
+            ['label' => 'Авторы', 'url' => '/authors'],
+            ['label' => $author->name(), 'url' => null],
+        ];
         $data = [
             'author' => $author,
             'title' => $title,
             'country' => $country,
-            'booksByAuthor' => $books
+            'booksByAuthor' => $books,
+            'breadcrumbs' => $breadcrumbs,
         ];
         $content = render('author/show', $data);
 
@@ -126,10 +131,15 @@ class AuthorController
     public function create(): void{
 
         $title = 'Добавить автора';
+        $breadcrumbs = [
+            ['label' => 'Авторы', 'url' => '/authors'],
+            ['label' => 'Добавить автора', 'url' => null],
+        ];
         $data = [
             'author' => null,
             'title' => $title,
             'countries' => $this->countryRepo->all(),
+            'breadcrumbs' => $breadcrumbs,
             'errors' => []
         ];
 
@@ -196,11 +206,16 @@ class AuthorController
             return;
         }
         $title = 'Редактировать автора';
-
+        $breadcrumbs = [
+            ['label' => 'Книги', 'url' => '/authors'],
+            ['label' => $author->name(), 'url' => '/authors/' . $author->id()],
+            ['label' => 'Редактировать', 'url' => null],
+        ];
         $data = [
             'author' => $author,
             'title' => $title,
             'countries' => $this->countryRepo->all(),
+            'breadcrumbs' => $breadcrumbs,
             'errors' => []
         ];
 

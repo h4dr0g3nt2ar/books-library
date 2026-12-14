@@ -38,6 +38,7 @@ final class PublisherController
         if ($filters['name'] !== '') {
             $activeFilters[] = ['key' => 'name', 'label' => 'Название: «' . $filters['name'] . '»'];
         }
+        $breadcrumbs = [['label' => 'Издательства', 'url' => null]];
 
         $data = [
             'publishers' => $publishers,
@@ -49,6 +50,7 @@ final class PublisherController
             'filters' => $filters,
             'sort' => $sort,
             'dir' => $dir,
+            'breadcrumbs' => $breadcrumbs,
         ];
 
         $content = render('publisher/index', $data);
@@ -76,11 +78,16 @@ final class PublisherController
         foreach ($authors as $author) {
             $authorsById[$author->id()] = $author;
         }
+        $breadcrumbs = [
+            ['label' => 'Издательства', 'url' => '/publishers'],
+            ['label' => $publisher->name(), 'url' => null],
+        ];
         $content = render('publisher/show', [
             'publisher' => $publisher,
             'books' => $books,
             'authorsById' => $authorsById,
             'title' => $publisher->name(),
+            'breadcrumbs' => $breadcrumbs,
             ]
         );
         require BASE_PATH . '/src/Presentation/View/layout.php';
@@ -88,9 +95,14 @@ final class PublisherController
     }
     public function create(): void{
         $title = 'Добавить издательство';
+        $breadcrumbs = [
+            ['label' => 'Издательства', 'url' => '/authors'],
+            ['label' => 'Добавить издательство', 'url' => null],
+        ];
         $data = [
             'publisher' => null,
             'title' => $title,
+            'breadcrumbs' => $breadcrumbs,
             'errors' => []
         ];
 
@@ -141,10 +153,15 @@ final class PublisherController
             return;
         }
         $title = 'Редактировать издательство';
-
+        $breadcrumbs = [
+            ['label' => 'Книги', 'url' => '/publishers'],
+            ['label' => $publisher->name(), 'url' => '/publishers/' . $publisher->id()],
+            ['label' => 'Редактировать', 'url' => null],
+        ];
         $data = [
             'publisher' => $publisher,
             'title' => $title,
+            'breadcrumbs' => $breadcrumbs,
             'errors' => []
         ];
 

@@ -22,12 +22,16 @@ final class CountryController
         $totalPages = (int) ceil($total / $perPage);
 
         $title = 'Список стран';
+
+        $breadcrumbs = [['label' => 'Страны', 'url' => null]];
+
         $data = [
             'countries' => $countries,
             'title' => $title,
             'total' => $total,
             'currentPage' => $page,
             'totalPages' => $totalPages,
+            'breadcrumbs' => $breadcrumbs,
         ];
 
         $content = render('country/index', $data);
@@ -36,9 +40,16 @@ final class CountryController
     }
     public function create(): void{
         $title = 'Добавить страну';
+
+        $breadcrumbs = [
+            ['label' => 'Страны', 'url' => '/countries'],
+            ['label' => 'Добавить страну', 'url' => null],
+        ];
+
         $data = [
             'country' => null,
             'title' => $title,
+            'breadcrumbs' => $breadcrumbs,
             'errors' => []
         ];
 
@@ -89,9 +100,16 @@ final class CountryController
         }
         $title = 'Редактировать страну';
 
+        $breadcrumbs = [
+            ['label' => 'Страны', 'url' => '/countries'],
+            ['label' => $country->name(), 'url' => '/countries/' . $country->id()],
+            ['label' => 'Редактировать', 'url' => null],
+        ];
+
         $data = [
             'country' => $country,
             'title' => $title,
+            'breadcrumbs' => $breadcrumbs,
             'errors' => []
         ];
 

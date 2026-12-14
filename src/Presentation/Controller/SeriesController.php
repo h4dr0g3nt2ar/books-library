@@ -38,6 +38,9 @@ final class SeriesController
         }
 
         $title = 'Список серий';
+
+        $breadcrumbs = [['label' => 'Серии книг', 'url' => null]];
+
         $data = [
             'series' => $series,
             'title' => $title,
@@ -48,6 +51,7 @@ final class SeriesController
             'filters' => $filters,
             'sort' => $sort,
             'dir' => $dir,
+            'breadcrumbs' => $breadcrumbs,
         ];
 
         $content = render('series/index', $data);
@@ -56,9 +60,15 @@ final class SeriesController
     }
     public function create(): void{
         $title = 'Добавить серию';
+
+        $breadcrumbs = [
+            ['label' => 'Серии книг', 'url' => '/series'],
+            ['label' => 'Добавить серию книг', 'url' => null],
+        ];
         $data = [
             'series' => null,
             'title' => $title,
+            'breadcrumbs' => $breadcrumbs,
             'errors' => []
         ];
 
@@ -110,9 +120,15 @@ final class SeriesController
         }
         $title = 'Редактировать серию';
 
+        $breadcrumbs = [
+            ['label' => 'Серии книг', 'url' => '/series'],
+            ['label' => $series->name(), 'url' => '/series/' . $series->id()],
+            ['label' => 'Редактировать', 'url' => null],
+        ];
         $data = [
             'series' => $series,
             'title' => $title,
+            'breadcrumbs' => $breadcrumbs,
             'errors' => []
         ];
 
@@ -193,11 +209,16 @@ final class SeriesController
         foreach ($authors as $author) {
             $authorsById[$author->id()] = $author;
         }
+        $breadcrumbs = [
+            ['label' => 'Серии книг', 'url' => '/series'],
+            ['label' => $series->name(), 'url' => null],
+        ];
         $content = render('series/show', [
                 'series' => $series,
                 'books' => $books,
                 'authorsById' => $authorsById,
                 'title' => $series->name(),
+                'breadcrumbs' => $breadcrumbs,
             ]
         );
         require BASE_PATH . '/src/Presentation/View/layout.php';
