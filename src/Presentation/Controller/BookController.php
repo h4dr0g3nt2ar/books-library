@@ -61,7 +61,7 @@ final class BookController
         $totalPages = (int) ceil($total / $perPage);
 
         if ($page > $totalPages && $totalPages > 0) {
-            header('Location: /books?page=' . $totalPages);
+            header('Location: ' . $this->buildPageUrl($totalPages, $filters));
         }
 
         $total = $this->bookRepo->countWithFilters($filters);

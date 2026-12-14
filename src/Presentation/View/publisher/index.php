@@ -60,17 +60,17 @@
         <thead>
         <tr>
             <th>
-                <a href="<?= htmlspecialchars(buildSortUrl('/publishers', 'id', $filters, $sort, $dir)) ?>" class="text-decoration-none text-dark">
+                <a href="<?= htmlspecialchars(buildSortUrl('/publishers', 'id', $filters, $sort, $dir, $currentPage)) ?>" class="text-decoration-none text-dark">
                     ID <?= $sortArrow('id') ?>
                 </a>
             </th>
             <th>
-                <a href="<?= htmlspecialchars(buildSortUrl('/publishers', 'name', $filters, $sort, $dir)) ?>" class="text-decoration-none text-dark">
+                <a href="<?= htmlspecialchars(buildSortUrl('/publishers', 'name', $filters, $sort, $dir, $currentPage)) ?>" class="text-decoration-none text-dark">
                     Название <?= $sortArrow('name') ?>
                 </a>
             </th>
             <th>
-                <a href="<?= htmlspecialchars(buildSortUrl('/publishers', 'created_at', $filters, $sort, $dir)) ?>" class="text-decoration-none text-dark">
+                <a href="<?= htmlspecialchars(buildSortUrl('/publishers', 'created_at', $filters, $sort, $dir, $currentPage)) ?>" class="text-decoration-none text-dark">
                     Дата создания <?= $sortArrow('created_at') ?>
                 </a>
             </th>

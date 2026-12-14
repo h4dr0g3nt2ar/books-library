@@ -88,27 +88,27 @@
         <thead>
         <tr>
             <th>
-                <a href="<?= htmlspecialchars(buildSortUrl('/authors', 'id', $filters, $sort, $dir)) ?>" class="text-decoration-none text-dark">
+                <a href="<?= htmlspecialchars(buildSortUrl('/authors', 'id', $filters, $sort, $dir, $currentPage)) ?>" class="text-decoration-none text-dark">
                     ID <?= $sortArrow('id') ?>
                 </a>
             </th>
             <th>
-                <a href="<?= htmlspecialchars(buildSortUrl('/authors', 'name', $filters, $sort, $dir)) ?>" class="text-decoration-none text-dark">
+                <a href="<?= htmlspecialchars(buildSortUrl('/authors', 'name', $filters, $sort, $dir, $currentPage)) ?>" class="text-decoration-none text-dark">
                     Имя <?= $sortArrow('name') ?>
                 </a>
             </th>
             <th>
-                <a href="<?= htmlspecialchars(buildSortUrl('/authors', 'birth_year', $filters, $sort, $dir)) ?>" class="text-decoration-none text-dark">
+                <a href="<?= htmlspecialchars(buildSortUrl('/authors', 'birth_year', $filters, $sort, $dir, $currentPage)) ?>" class="text-decoration-none text-dark">
                     Годы жизни <?= $sortArrow('birth_year') ?>
                 </a>
             </th>
             <th>
-                <a href="<?= htmlspecialchars(buildSortUrl('/authors', 'country', $filters, $sort, $dir)) ?>" class="text-decoration-none text-dark">
+                <a href="<?= htmlspecialchars(buildSortUrl('/authors', 'country', $filters, $sort, $dir, $currentPage)) ?>" class="text-decoration-none text-dark">
                     Страна автора<?= $sortArrow('country') ?>
                 </a>
             </th>
             <th>
-                <a href="<?= htmlspecialchars(buildSortUrl('/authors', 'created_at', $filters, $sort, $dir)) ?>" class="text-decoration-none text-dark">
+                <a href="<?= htmlspecialchars(buildSortUrl('/authors', 'created_at', $filters, $sort, $dir, $currentPage)) ?>" class="text-decoration-none text-dark">
                     Дата создания <?= $sortArrow('created_at') ?>
                 </a>
             </th>

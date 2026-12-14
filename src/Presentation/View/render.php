@@ -30,11 +30,14 @@ function buildFilterUrl(array $filters, array $overrides = []): string
 
     return '/books' . ($params === [] ? '' : '?' . http_build_query($params));
 }
-function buildSortUrl(string $basePath, string $column, array $filters, string $currentSort, string $currentDir): string
+function buildSortUrl(string $basePath, string $column, array $filters, string $currentSort, string $currentDir, int $page = 1): string
 {
     $params = $filters;
     $params['sort'] = $column;
     $params['dir'] = ($currentSort === $column && $currentDir === 'asc') ? 'desc' : 'asc';
+    if ($page > 1) {
+        $params['page'] = $page;
+    }
 
     // удаляем пустые
     $clean = [];
