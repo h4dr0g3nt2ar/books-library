@@ -42,6 +42,7 @@ class Location
             'MS' => 'MS',
             'OG' => 'OG',
             'K' => 'K',
+            'WORK' => 'WORK',
             default => $this->room
         };
     }
