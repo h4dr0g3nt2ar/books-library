@@ -142,9 +142,9 @@
         <colgroup>
             <col style="width: 60px;">    <!-- ID -->
             <col>                          <!-- Название -->
-            <col style="width: 80px;">    <!-- Издательство -->
-            <col style="width: 80px;">    <!-- Год -->
             <col style="width: 250px;">   <!-- Авторы -->
+            <col style="width: 80px;">    <!-- Год -->
+            <col style="width: 80px;">    <!-- Издательство -->
             <col style="width: 140px;">   <!-- Дата создания -->
             <col style="width: 140px;">   <!-- Кнопки -->
         </colgroup>
@@ -161,18 +161,18 @@
                     Название <?= $sortArrow('title') ?>
                 </a>
             </th>
-            <th>
-                <a href="<?= htmlspecialchars(buildSortUrl('/books', 'publisher', $filters, $sort, $dir, $currentPage)) ?>" class="text-decoration-none text-dark">
-                    Издательство <?= $sortArrow('publisher') ?>
-                </a>
-            </th>
+            <th>Авторы</th>
             <th>
                 <a href="<?= htmlspecialchars(buildSortUrl('/books', 'year', $filters, $sort, $dir, $currentPage)) ?>" class="text-decoration-none text-dark">
                     Год <?= $sortArrow('year') ?>
                 </a>
             </th>
-            <th>Авторы</th>
 
+            <th>
+                <a href="<?= htmlspecialchars(buildSortUrl('/books', 'publisher', $filters, $sort, $dir, $currentPage)) ?>" class="text-decoration-none text-dark">
+                    Издательство <?= $sortArrow('publisher') ?>
+                </a>
+            </th>
             <th>
                 <a href="<?= htmlspecialchars(buildSortUrl('/books', 'created_at', $filters, $sort, $dir, $currentPage)) ?>" class="text-decoration-none text-dark">
                     Дата создания <?= $sortArrow('created_at') ?>
@@ -188,17 +188,6 @@
                 <td><?= $book->id() ?></td>
                 <td><a href="/books/<?= $book->id() ?>"><?= htmlspecialchars($book->title()) ?></a></td>
 
-                <td class="text-truncate" title="<?= isset($publishersById[$book->publisherId() ?? 0]) ? htmlspecialchars($publishersById[$book->publisherId()]->name()) : '' ?>">
-                    <?php if ($book->publisherId() !== null && isset($publishersById[$book->publisherId()])): ?>
-                        <a href="/publishers/<?= $publishersById[$book->publisherId()]->id() ?>">
-                            <?= htmlspecialchars($publishersById[$book->publisherId()]->name()) ?>
-                        </a>
-                    <?php else: ?>
-                        —
-                    <?php endif; ?>
-                </td>
-                <td><a href="/books?year_from=<?=$book->year()?>&year_to=<?=$book->year()?>"><?= $book->year() ?></a></td>
-
                 <td>
                     <?php
                     $authorLinks = [];
@@ -206,8 +195,8 @@
                         if (isset($authorsById[$authorId])) {
                             $author = $authorsById[$authorId];
                             $authorLinks[] = '<a href="/authors/' . $author->id() . '">'
-                                    . htmlspecialchars($author->name())
-                                    . '</a>';
+                                . htmlspecialchars($author->name())
+                                . '</a>';
                         }
                     }
 
@@ -236,6 +225,17 @@
                         </div>
                     <?php endif; ?>
                 </td>
+                <td><a href="/books?year_from=<?=$book->year()?>&year_to=<?=$book->year()?>"><?= $book->year() ?></a></td>
+                <td class="text-truncate" title="<?= isset($publishersById[$book->publisherId() ?? 0]) ? htmlspecialchars($publishersById[$book->publisherId()]->name()) : '' ?>">
+                    <?php if ($book->publisherId() !== null && isset($publishersById[$book->publisherId()])): ?>
+                        <a href="/publishers/<?= $publishersById[$book->publisherId()]->id() ?>">
+                            <?= htmlspecialchars($publishersById[$book->publisherId()]->name()) ?>
+                        </a>
+                    <?php else: ?>
+                        —
+                    <?php endif; ?>
+                </td>
+
                 <td><?= $book->createdAt()->format('d.m.Y H:i') ?></td>
                 <td class="text-end">
                     <a href="/books/<?= $book->id() ?>" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a>
