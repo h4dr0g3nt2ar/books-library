@@ -149,7 +149,6 @@
             <col style="width: 140px;">   <!-- Кнопки -->
         </colgroup>
         <thead>
-        <thead>
         <tr>
             <th>
                 <a href="<?= htmlspecialchars(buildSortUrl('/books', 'id', $filters, $sort, $dir, $currentPage)) ?>" class="text-decoration-none text-dark">
@@ -181,7 +180,6 @@
             <th></th>
         </tr>
         </thead>
-        </thead>
         <tbody>
         <?php foreach ($books as $book): ?>
             <tr>
@@ -200,28 +198,25 @@
                         }
                     }
 
-                    $total = count($authorLinks);
+                    $authorCount = count($authorLinks);
                     $visible = 2;
                     ?>
 
-                    <?php if ($total === 0): ?>
+                    <?php if ($authorCount === 0): ?>
                         —
-                    <?php elseif ($total <= $visible): ?>
+                    <?php elseif ($authorCount <= $visible): ?>
                         <?= implode(', ', $authorLinks) ?>
                     <?php else: ?>
                         <?= implode(', ', array_slice($authorLinks, 0, $visible)) ?>
-
                         <a href="#more-authors-<?= $book->id() ?>"
                            data-bs-toggle="collapse"
                            aria-expanded="false"
-                           class="text-decoration-none more-authors-link"
-                           data-target-link="more-authors-link-<?= $book->id() ?>"
+                           class="more-authors-link"
                            id="more-authors-link-<?= $book->id() ?>">
-                            , и ещё <?= $total - $visible ?>
+                            и ещё <?= $authorCount - $visible ?>
                         </a>
-
                         <div class="collapse" id="more-authors-<?= $book->id() ?>">
-                            , <?= implode(', ', array_slice($authorLinks, $visible)) ?>
+                            <?= implode(', ', array_slice($authorLinks, $visible)) ?>
                         </div>
                     <?php endif; ?>
                 </td>
@@ -252,9 +247,9 @@
             'currentPage' => $currentPage,
             'totalPages' => $totalPages,
             'baseUrl' => '/books',
-            'query' => array_filter($filters, function ($v) {
-                return $v !== null && $v !== '' && $v !== 0;
-            }),
+            'filters' => $filters,
+            'sort' => $sort,
+            'dir' => $dir,
     ]) ?>
 
 <script>

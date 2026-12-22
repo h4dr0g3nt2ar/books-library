@@ -51,16 +51,6 @@
     </div>
 
     <div class="row g-3 mb-4">
-        <div class="col-md-4">
-            <a href="/countries" class="text-decoration-none">
-                <div class="card">
-                    <div class="card-body">
-                        <h6 class="text-uppercase small mb-1">Страны</h6>
-                        <p class="h4 mb-0"><?= $counts['countries'] ?></p>
-                    </div>
-                </div>
-            </a>
-        </div>
 
         <div class="col-md-4">
             <a href="/tags" class="text-decoration-none">
@@ -72,17 +62,17 @@
                 </div>
             </a>
         </div>
-
         <div class="col-md-4">
-            <a href="/translators" class="text-decoration-none">
+            <a href="/countries" class="text-decoration-none">
                 <div class="card">
                     <div class="card-body">
-                        <h6 class="text-uppercase small mb-1">Переводчики</h6>
-                        <p class="h4 mb-0"><?= $counts['translators'] ?></p>
+                        <h6 class="text-uppercase small mb-1">Страны</h6>
+                        <p class="h4 mb-0"><?= $counts['countries'] ?></p>
                     </div>
                 </div>
             </a>
         </div>
+
     </div>
 
     <!-- Последние добавленные книги -->
@@ -113,5 +103,83 @@
             <?php endforeach; ?>
         </ul>
     </div>
-
+    <!-- График добавления книг за 30 дней -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Добавлено книг за последние 30 дней</h5>
+        </div>
+        <div class="card-body">
+            <div style="position: relative; height: 300px;">
+                <canvas id="booksChart"></canvas>
+            </div>
+        </div>
+    </div>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var canvas = document.getElementById('booksChart');
+        if (!canvas) {
+            return;   // графика нет на странице — выходим
+        }
+
+        var ctx = canvas.getContext('2d');
+
+        // Данные из PHP → JS
+        var isoDates = <?= json_encode(array_keys($dailyBooks)) ?>;
+        var counts = <?= json_encode(array_values($dailyBooks)) ?>;
+
+        // Форматируем даты для подписей: 2026-12-01 → 01.12
+        var shortLabels = isoDates.map(function (iso) {
+            var parts = iso.split('-');
+            return parts[2] + '.' + parts[1];
+        });
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: shortLabels,
+                datasets: [{
+                    label: 'Книг добавлено',
+                    data: counts,
+                    backgroundColor: 'rgba(0, 57, 166, 0.7)',
+                    borderColor: 'rgba(0, 57, 166, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1,
+                            precision: 0
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            autoSkip: true,
+                            maxRotation: 45,
+                            minRotation: 0
+                        }
+                    }
+                },
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            title: function (context) {
+                                var idx = context[0].dataIndex;
+                                return isoDates[idx];   // полная дата в подсказке
+                            }
+                        }
+                    },
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+    });
+</script>

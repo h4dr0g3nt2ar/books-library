@@ -185,27 +185,6 @@
         <div class="form-text">Удерживайте Ctrl (Cmd), чтобы выбрать нескольких авторов.</div>
     </div>
 
-    <!-- Переводчики -->
-    <div class="mb-3">
-        <label for="translators" class="form-label">Переводчики</label>
-        <select name="translatorIds[]" id="translators" class="form-select" multiple>
-            <?php foreach ($translators as $translator): ?>
-                <?php
-                $isSelected = false;
-                if ($book !== null) {
-                    $isSelected = in_array($translator->id(), $book->translatorIds(), true);
-                } elseif (isset($old['translatorIds'])) {
-                    $isSelected = in_array($translator->id(), array_map('intval', $old['translatorIds']), true);
-                }
-                ?>
-                <option value="<?= $translator->id() ?>" <?= $isSelected ? 'selected' : '' ?>>
-                    <?= htmlspecialchars($translator->name()) ?>
-                </option>
-            <?php endforeach; ?>
-        </select>
-        <div class="form-text">Удерживайте Ctrl (Cmd), чтобы выбрать нескольких переводчиков.</div>
-    </div>
-
     <div class="mb-3">
         <label for="tags" class="form-label">Теги</label>
         <select name="tagIds[]" id="tags" class="form-select" multiple>

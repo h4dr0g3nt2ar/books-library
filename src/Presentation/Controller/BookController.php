@@ -28,7 +28,6 @@ final class BookController
         public readonly PdoCountryRepository $countryRepo,
         public readonly PdoPublisherRepository $publisherRepo,
         public readonly PdoSeriesRepository $seriesRepo,
-        public readonly PdoTranslatorRepository $translatorRepo,
         public readonly PdoTagRepository $tagRepo,
         private readonly PdoLocationRepository $locationRepo,
     ){
@@ -49,7 +48,7 @@ final class BookController
         ];
 
         $sort = $_GET['sort'] ?? 'id';
-        $dir = strtolower($_GET['dir'] ?? 'asc') === 'desc' ? 'desc' : 'asc';
+        $dir = (isset($_GET['dir']) && strtolower($_GET['dir']) === 'asc') ? 'asc' : 'desc';
 
         $page = max(1, (int) ($_GET['page'] ?? 1));
         $perPage = 20;
@@ -61,7 +60,7 @@ final class BookController
         $totalPages = (int) ceil($total / $perPage);
 
         if ($page > $totalPages && $totalPages > 0) {
-            header('Location: ' . $this->buildPageUrl($totalPages, $filters));
+            header('Location: ' . $this->buildPageUrl($totalPages, $filters, $sort, $dir));
         }
 
         $total = $this->bookRepo->countWithFilters($filters);
@@ -140,8 +139,8 @@ final class BookController
             'currentPage' => $page,
             'totalPages' => $totalPages,
             'perPage' => $perPage,
-            'buildPageUrl' => function(int $p) use ($filters): string{
-                return $this->buildPageUrl($p, $filters);
+            'buildPageUrl' => function(int $p) use ($filters, $sort, $dir): string{
+                return $this->buildPageUrl($p, $filters, $sort, $dir);
             },
             'sort' => $sort,
             'dir' => $dir,
@@ -184,13 +183,6 @@ final class BookController
             $authorCountriesById[$authorCountry->id()] = $authorCountry;
         }
 
-        $translators = $this->translatorRepo->findByIds($book->translatorIds());
-        $translatorsById = [];
-
-        foreach($translators as $translator){
-            $translatorsById[$translator->id()] = $translator;
-        }
-
         $tags = $this->tagRepo->findByIds($book->tagIds());
         $tagsById = [];
 
@@ -219,7 +211,6 @@ final class BookController
             'publisher' => $publisher,
             'series' => $series,
             'authorsById' => $authorsById,
-            'translatorsById' => $translatorsById,
             'tagsById' => $tagsById,
             'location' => $location,
             'authorCountriesById' => $authorCountriesById,
@@ -246,7 +237,6 @@ final class BookController
             'authors' => $authors,
             'countries' => $this->countryRepo->all(),
             'publishers' => $this->publisherRepo->all(),
-            'translators' => $this->translatorRepo->all(),
             'tags' => $this->tagRepo->all(),
             'series' => $this->seriesRepo->all(),
             'locations' => $this->locationRepo->all(),
@@ -281,7 +271,6 @@ final class BookController
         $publisherId = ($_POST['publisher_id'] ?? '') !== '' ? (int) $_POST['publisher_id'] : null;
         $seriesId = ($_POST['series_id'] ?? '') !== '' ? (int) $_POST['series_id'] : null;
 
-        $translatorIds = array_map('intval', $_POST['translatorIds'] ?? []);
         $tagIds = array_map('intval', $_POST['tagIds'] ?? []);
 
         $locationId = ($_POST['location_id'] ?? '') !== '' ? (int) $_POST['location_id'] : null;
@@ -303,7 +292,6 @@ final class BookController
 
                 authorIds: $authorIds,
 
-                translatorIds: $translatorIds,
                 tagIds: $tagIds,
 
                 locationId: $locationId
@@ -324,7 +312,6 @@ final class BookController
                 'book' => null,
                 'title' => $title,
                 'authors' => $authors,
-                'translators' => $translators,
                 'tags' => $tags,
                 'errors' => $errors,
                 'old' => $_POST,
@@ -364,7 +351,6 @@ final class BookController
             'authors' => $authors,
             'countries' => $this->countryRepo->all(),
             'publishers' => $this->publisherRepo->all(),
-            'translators' => $this->translatorRepo->all(),
             'tags' => $this->tagRepo->all(),
             'series' => $this->seriesRepo->all(),
             'locations' => $this->locationRepo->all(),
@@ -390,7 +376,6 @@ final class BookController
         $title = $_POST['title'] ?? '';
         $year = (int) ($_POST['year'] ?? 0);
         $authorIds = array_map('intval', $_POST['authorIds'] ?? []);
-        $translatorIds = array_map('intval', $_POST['translatorIds'] ?? []);
         $tagIds = array_map('intval', $_POST['tagIds'] ?? []);
 
 
@@ -443,20 +428,6 @@ final class BookController
                 }
             }
 
-            $translatorIdsByBook = $book->translatorIds();
-
-            foreach($translatorIds as $translatorId){
-                if(!in_array($translatorId, $translatorIdsByBook)){
-                    $book->addTranslator($translatorId);
-                }
-            }
-
-            foreach ($translatorIdsByBook as $translatorIdByBook) {
-                if(!in_array($translatorIdByBook, $translatorIds)){
-                    $book->removeTranslator($translatorIdByBook);
-                }
-            }
-
             $tagIdsByBook = $book->tagIds();
 
             foreach($tagIds as $tagId){
@@ -482,7 +453,6 @@ final class BookController
                 'book' => $book,
                 'title' => $title,
                 'authors' => $this->authorRepo->all(),
-                'translators' => $this->translatorRepo->all(),
                 'tags' => $this->tagRepo->all(),
                 'errors' => $errors,
                 'old' => $_POST,
@@ -512,18 +482,6 @@ final class BookController
         header('Location: /books');
 
         exit;
-    }
-
-    private function buildPageUrl($page, $filters): string{
-        $query = [];
-        foreach($filters as $key => $value){
-            if($value !== null && $value !== '' && $value !== '0'){
-                $query[$key] = $value;
-            }
-        }
-        $query['page'] = $page;
-
-        return '/books?' . http_build_query($query);
     }
 
     private function buildActiveFilters(array $filters, array $refs): array{

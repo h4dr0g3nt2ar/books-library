@@ -168,38 +168,38 @@ final class PdoBookRepository implements BookRepositoryInterface
         );
     }
 
-    public function all(int $limit = 100, int $offset = 0): array
-    {
-        $stmt = $this->pdo->prepare("SELECT * FROM books ORDER BY id DESC LIMIT :limit OFFSET :offset");
-        $stmt->bindValue('limit', $limit, \PDO::PARAM_INT);
-        $stmt->bindValue('offset', $offset, \PDO::PARAM_INT);
-        $stmt->execute();
-        $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC);
-
-        if($rows === []){
-            return [];
-        }
-
-        $bookIds = [];
-        foreach ($rows as $row) {
-            $bookIds[] = (int) $row['id'];
-        }
-        $authorsByBook     = $this->loadRelatedIds('book_author', 'author_id', $bookIds);
-        $translatorsByBook = $this->loadRelatedIds('book_translator', 'translator_id', $bookIds);
-        $tagsByBook        = $this->loadRelatedIds('book_tag', 'tag_id', $bookIds);
-
-        $books = [];
-        foreach ($rows as $row) {
-            $id = (int) $row['id'];
-            $books[] = $this->bookFromRow(
-                $row,
-                $authorsByBook[$id] ?? [],
-                $translatorsByBook[$id] ?? [],
-                $tagsByBook[$id] ?? [],
-            );
-        }
-        return $books;
-    }
+//    public function all(int $limit = 100, int $offset = 0): array
+//    {
+//        $stmt = $this->pdo->prepare("SELECT * FROM books ORDER BY id DESC LIMIT :limit OFFSET :offset");
+//        $stmt->bindValue('limit', $limit, \PDO::PARAM_INT);
+//        $stmt->bindValue('offset', $offset, \PDO::PARAM_INT);
+//        $stmt->execute();
+//        $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+//
+//        if($rows === []){
+//            return [];
+//        }
+//
+//        $bookIds = [];
+//        foreach ($rows as $row) {
+//            $bookIds[] = (int) $row['id'];
+//        }
+//        $authorsByBook     = $this->loadRelatedIds('book_author', 'author_id', $bookIds);
+//        $translatorsByBook = $this->loadRelatedIds('book_translator', 'translator_id', $bookIds);
+//        $tagsByBook        = $this->loadRelatedIds('book_tag', 'tag_id', $bookIds);
+//
+//        $books = [];
+//        foreach ($rows as $row) {
+//            $id = (int) $row['id'];
+//            $books[] = $this->bookFromRow(
+//                $row,
+//                $authorsByBook[$id] ?? [],
+//                $translatorsByBook[$id] ?? [],
+//                $tagsByBook[$id] ?? [],
+//            );
+//        }
+//        return $books;
+//    }
     public function delete(Book $book): void
     {
         if($book->isNew()){
@@ -304,7 +304,7 @@ final class PdoBookRepository implements BookRepositoryInterface
             $stmt->execute(['book_id' => $book->id(), 'tag_id' => $tagId]);
         }
     }
-    public function search(array $filters, string $sort = 'id', string $dir = 'asc', int $limit = 100, int $offset = 0): array{
+    public function search(array $filters, string $sort = 'id', string $dir = 'desc', int $limit = 100, int $offset = 0): array{
         [$whereSql, $params] = $this->buildWhere($filters);
 
         $sortColumn = self::ALLOWED_SORTS[$sort] ?? 'books.id';
@@ -433,4 +433,36 @@ final class PdoBookRepository implements BookRepositoryInterface
         return $this->loadBooksFromRows($rows);
 
     }
+    public function countByDayForLastDays(int $days = 30): array{
+        $stmt = $this->pdo->prepare(
+    'SELECT DATE(created_at), COUNT(*) 
+            FROM books 
+            WHERE created_at >= CURDATE() - INTERVAL :days DAY
+            GROUP BY DATE(created_at)
+            ORDER BY DATE(created_at) ASC'
+        );
+        $stmt->bindValue(':days', $days, \PDO::PARAM_INT);
+        $stmt->execute();
+        $rows = $stmt->fetchAll(\PDO::FETCH_NUM);
+        \App\Infrastructure\Debug\Debug::dtc($rows, 'rows from SQL');
+        $byDay = [];
+        foreach($rows as $row){
+            $byDay[$row[0]] = (int) $row[1];
+        }
+
+        $result = [];
+
+        $today = new \DateTimeImmutable('today');
+
+        for($i = $days - 1; $i >= 0 ; $i--){
+            $date = $today->modify("-{$i} days")->format('Y-m-d');
+            if(!isset($byDay[$date])){
+                $result[$date] = 0;
+            }else{
+                $result[$date] = $byDay[$date];
+            }
+        }
+        return $result;
+    }
+
 }

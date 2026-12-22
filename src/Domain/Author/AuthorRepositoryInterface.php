@@ -13,7 +13,6 @@ interface AuthorRepositoryInterface
     /**
      * @return Author[]
      */
-    public function all(int $limit = 100, int $offset = 0): array;
     public function delete(Author $author): void;
     public function count(): int;
 

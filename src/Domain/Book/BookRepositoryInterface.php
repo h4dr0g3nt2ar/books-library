@@ -14,7 +14,6 @@ interface BookRepositoryInterface
     /**
      * @return Book[]
      */
-    public function all(int $limit = 100, int $offset = 0): array;
     public function delete(Book $book): void;
     public function count(): int;
     /** @return Book[] */
@@ -38,5 +37,8 @@ interface BookRepositoryInterface
         int $limit = 100,
         int $offset = 0,
     ): array;
-
+    /**
+     * @return array<string, int> ['YYYY-MM-DD' => count, ...]
+     */
+    public function countByDayForLastDays(int $days = 30): array;
 }

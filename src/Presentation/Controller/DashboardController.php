@@ -22,7 +22,6 @@ class DashboardController
         private readonly PdoSeriesRepository $seriesRepo,
         private readonly PdoCountryRepository $countryRepo,
         private readonly PdoTagRepository $tagRepo,
-        private readonly PdoTranslatorRepository $translatorRepo,
         private readonly PdoLocationRepository $locationRepo,
     ) {}
 
@@ -34,7 +33,6 @@ class DashboardController
             'series' => $this->seriesRepo->count(),
             'countries' => $this->countryRepo->count(),
             'tags' => $this->tagRepo->count(),
-            'translators' => $this->translatorRepo->count(),
         ];
 
         $recentBooks = $this->bookRepo->findRecent(5);
@@ -51,11 +49,14 @@ class DashboardController
             $authorsById[$author->id()] = $author;
         }
 
+        $dailyBooks = $this->bookRepo->countByDayForLastDays(30);
+
         $content = render('dashboard', [
             'counts' => $counts,
             'recentBooks' => $recentBooks,
             'authorsById' => $authorsById,
             'title' => 'Главная',
+            'dailyBooks' => $dailyBooks,
         ]);
         require BASE_PATH . '/src/Presentation/View/layout.php';
 
