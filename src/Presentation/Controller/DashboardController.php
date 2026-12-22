@@ -49,11 +49,14 @@ class DashboardController
             $authorsById[$author->id()] = $author;
         }
 
+        $dailyBooks = $this->bookRepo->countByDayForLastDays(30);
+
         $content = render('dashboard', [
             'counts' => $counts,
             'recentBooks' => $recentBooks,
             'authorsById' => $authorsById,
             'title' => 'Главная',
+            'dailyBooks' => $dailyBooks,
         ]);
         require BASE_PATH . '/src/Presentation/View/layout.php';
 

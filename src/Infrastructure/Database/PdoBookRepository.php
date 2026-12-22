@@ -433,4 +433,36 @@ final class PdoBookRepository implements BookRepositoryInterface
         return $this->loadBooksFromRows($rows);
 
     }
+    public function countByDayForLastDays(int $days = 30): array{
+        $stmt = $this->pdo->prepare(
+    'SELECT DATE(created_at), COUNT(*) 
+            FROM books 
+            WHERE created_at >= CURDATE() - INTERVAL :days DAY
+            GROUP BY DATE(created_at)
+            ORDER BY DATE(created_at) ASC'
+        );
+        $stmt->bindValue(':days', $days, \PDO::PARAM_INT);
+        $stmt->execute();
+        $rows = $stmt->fetchAll(\PDO::FETCH_NUM);
+        \App\Infrastructure\Debug\Debug::dtc($rows, 'rows from SQL');
+        $byDay = [];
+        foreach($rows as $row){
+            $byDay[$row[0]] = (int) $row[1];
+        }
+
+        $result = [];
+
+        $today = new \DateTimeImmutable('today');
+
+        for($i = $days - 1; $i >= 0 ; $i--){
+            $date = $today->modify("-{$i} days")->format('Y-m-d');
+            if(!isset($byDay[$date])){
+                $result[$date] = 0;
+            }else{
+                $result[$date] = $byDay[$date];
+            }
+        }
+        return $result;
+    }
+
 }

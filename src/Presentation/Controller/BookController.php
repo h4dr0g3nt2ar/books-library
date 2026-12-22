@@ -237,7 +237,6 @@ final class BookController
             'authors' => $authors,
             'countries' => $this->countryRepo->all(),
             'publishers' => $this->publisherRepo->all(),
-            'translators' => $this->translatorRepo->all(),
             'tags' => $this->tagRepo->all(),
             'series' => $this->seriesRepo->all(),
             'locations' => $this->locationRepo->all(),
@@ -272,7 +271,6 @@ final class BookController
         $publisherId = ($_POST['publisher_id'] ?? '') !== '' ? (int) $_POST['publisher_id'] : null;
         $seriesId = ($_POST['series_id'] ?? '') !== '' ? (int) $_POST['series_id'] : null;
 
-        $translatorIds = array_map('intval', $_POST['translatorIds'] ?? []);
         $tagIds = array_map('intval', $_POST['tagIds'] ?? []);
 
         $locationId = ($_POST['location_id'] ?? '') !== '' ? (int) $_POST['location_id'] : null;
@@ -294,7 +292,6 @@ final class BookController
 
                 authorIds: $authorIds,
 
-                translatorIds: $translatorIds,
                 tagIds: $tagIds,
 
                 locationId: $locationId
@@ -315,7 +312,6 @@ final class BookController
                 'book' => null,
                 'title' => $title,
                 'authors' => $authors,
-                'translators' => $translators,
                 'tags' => $tags,
                 'errors' => $errors,
                 'old' => $_POST,
@@ -355,7 +351,6 @@ final class BookController
             'authors' => $authors,
             'countries' => $this->countryRepo->all(),
             'publishers' => $this->publisherRepo->all(),
-            'translators' => $this->translatorRepo->all(),
             'tags' => $this->tagRepo->all(),
             'series' => $this->seriesRepo->all(),
             'locations' => $this->locationRepo->all(),
@@ -381,7 +376,6 @@ final class BookController
         $title = $_POST['title'] ?? '';
         $year = (int) ($_POST['year'] ?? 0);
         $authorIds = array_map('intval', $_POST['authorIds'] ?? []);
-        $translatorIds = array_map('intval', $_POST['translatorIds'] ?? []);
         $tagIds = array_map('intval', $_POST['tagIds'] ?? []);
 
 
@@ -434,20 +428,6 @@ final class BookController
                 }
             }
 
-            $translatorIdsByBook = $book->translatorIds();
-
-            foreach($translatorIds as $translatorId){
-                if(!in_array($translatorId, $translatorIdsByBook)){
-                    $book->addTranslator($translatorId);
-                }
-            }
-
-            foreach ($translatorIdsByBook as $translatorIdByBook) {
-                if(!in_array($translatorIdByBook, $translatorIds)){
-                    $book->removeTranslator($translatorIdByBook);
-                }
-            }
-
             $tagIdsByBook = $book->tagIds();
 
             foreach($tagIds as $tagId){
@@ -473,7 +453,6 @@ final class BookController
                 'book' => $book,
                 'title' => $title,
                 'authors' => $this->authorRepo->all(),
-                'translators' => $this->translatorRepo->all(),
                 'tags' => $this->tagRepo->all(),
                 'errors' => $errors,
                 'old' => $_POST,
