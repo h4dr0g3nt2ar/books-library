@@ -99,9 +99,9 @@
             'currentPage' => $currentPage,
             'totalPages' => $totalPages,
             'baseUrl' => '/publishers',
-            'query' => array_filter($filters, function ($v) {
-                return $v !== null && $v !== '' && $v !== 0;
-            }),
+            'filters' => $filters,
+            'sort' => $sort,
+            'dir' => $dir,
     ]) ?>
 
 <?php endif; ?>

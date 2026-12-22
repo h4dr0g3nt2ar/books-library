@@ -168,38 +168,38 @@ final class PdoBookRepository implements BookRepositoryInterface
         );
     }
 
-    public function all(int $limit = 100, int $offset = 0): array
-    {
-        $stmt = $this->pdo->prepare("SELECT * FROM books ORDER BY id DESC LIMIT :limit OFFSET :offset");
-        $stmt->bindValue('limit', $limit, \PDO::PARAM_INT);
-        $stmt->bindValue('offset', $offset, \PDO::PARAM_INT);
-        $stmt->execute();
-        $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC);
-
-        if($rows === []){
-            return [];
-        }
-
-        $bookIds = [];
-        foreach ($rows as $row) {
-            $bookIds[] = (int) $row['id'];
-        }
-        $authorsByBook     = $this->loadRelatedIds('book_author', 'author_id', $bookIds);
-        $translatorsByBook = $this->loadRelatedIds('book_translator', 'translator_id', $bookIds);
-        $tagsByBook        = $this->loadRelatedIds('book_tag', 'tag_id', $bookIds);
-
-        $books = [];
-        foreach ($rows as $row) {
-            $id = (int) $row['id'];
-            $books[] = $this->bookFromRow(
-                $row,
-                $authorsByBook[$id] ?? [],
-                $translatorsByBook[$id] ?? [],
-                $tagsByBook[$id] ?? [],
-            );
-        }
-        return $books;
-    }
+//    public function all(int $limit = 100, int $offset = 0): array
+//    {
+//        $stmt = $this->pdo->prepare("SELECT * FROM books ORDER BY id DESC LIMIT :limit OFFSET :offset");
+//        $stmt->bindValue('limit', $limit, \PDO::PARAM_INT);
+//        $stmt->bindValue('offset', $offset, \PDO::PARAM_INT);
+//        $stmt->execute();
+//        $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+//
+//        if($rows === []){
+//            return [];
+//        }
+//
+//        $bookIds = [];
+//        foreach ($rows as $row) {
+//            $bookIds[] = (int) $row['id'];
+//        }
+//        $authorsByBook     = $this->loadRelatedIds('book_author', 'author_id', $bookIds);
+//        $translatorsByBook = $this->loadRelatedIds('book_translator', 'translator_id', $bookIds);
+//        $tagsByBook        = $this->loadRelatedIds('book_tag', 'tag_id', $bookIds);
+//
+//        $books = [];
+//        foreach ($rows as $row) {
+//            $id = (int) $row['id'];
+//            $books[] = $this->bookFromRow(
+//                $row,
+//                $authorsByBook[$id] ?? [],
+//                $translatorsByBook[$id] ?? [],
+//                $tagsByBook[$id] ?? [],
+//            );
+//        }
+//        return $books;
+//    }
     public function delete(Book $book): void
     {
         if($book->isNew()){
@@ -304,7 +304,7 @@ final class PdoBookRepository implements BookRepositoryInterface
             $stmt->execute(['book_id' => $book->id(), 'tag_id' => $tagId]);
         }
     }
-    public function search(array $filters, string $sort = 'id', string $dir = 'asc', int $limit = 100, int $offset = 0): array{
+    public function search(array $filters, string $sort = 'id', string $dir = 'desc', int $limit = 100, int $offset = 0): array{
         [$whereSql, $params] = $this->buildWhere($filters);
 
         $sortColumn = self::ALLOWED_SORTS[$sort] ?? 'books.id';

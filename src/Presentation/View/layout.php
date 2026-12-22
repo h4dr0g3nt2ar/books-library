@@ -27,7 +27,6 @@ $navItems = [
         ['href' => '/authors',     'label' => 'Авторы',         'prefix' => '/authors'],
         ['href' => '/publishers',  'label' => 'Издательства',   'prefix' => '/publishers'],
         ['href' => '/series',      'label' => 'Книжные серии',  'prefix' => '/series'],
-        ['href' => '/translators', 'label' => 'Переводчики',    'prefix' => '/translators'],
         ['href' => '/tags',        'label' => 'Теги',           'prefix' => '/tags'],
         ['href' => '/countries',   'label' => 'Страны',         'prefix' => '/countries'],
 ];

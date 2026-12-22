@@ -35,6 +35,10 @@ final class TagController
         if ($filters['name'] !== '') {
             $activeFilters[] = ['key' => 'name', 'label' => 'Название: «' . $filters['name'] . '»'];
         }
+
+        $sort = $_GET['sort'] ?? 'id';
+        $dir = (isset($_GET['dir']) && strtolower($_GET['dir']) === 'asc') ? 'asc' : 'desc';
+
         $breadcrumbs = [['label' => 'Теги', 'url' => null]];
         $data = [
             'tags' => $tags,
@@ -44,6 +48,8 @@ final class TagController
             'totalPages' => $totalPages,
             'filters' => $filters,
             'activeFilters' => $activeFilters,
+            'sort' => $sort,
+            'dir' => $dir,
             'breadcrumbs' => $breadcrumbs,
         ];
 

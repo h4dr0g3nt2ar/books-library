@@ -13,7 +13,6 @@ use App\Infrastructure\Database\PdoCountryRepository;
 use App\Infrastructure\Database\PdoLocationRepository;
 use App\Infrastructure\Database\PdoPublisherRepository;
 use App\Infrastructure\Database\PdoSeriesRepository;
-use App\Infrastructure\Database\PdoTranslatorRepository;
 use App\Infrastructure\Database\PdoTagRepository;
 use App\Infrastructure\Image\ImageService;
 
@@ -22,7 +21,6 @@ use App\Presentation\Controller\AuthorController;
 use App\Presentation\Controller\CountryController;
 use App\Presentation\Controller\PublisherController;
 use App\Presentation\Controller\SeriesController;
-use App\Presentation\Controller\TranslatorController;
 use App\Presentation\Controller\TagController;
 
 use App\Presentation\Controller\DashboardController;
@@ -44,22 +42,20 @@ $authorRepo = new PdoAuthorRepository($pdo);
 $countryRepo = new PdoCountryRepository($pdo);
 $publisherRepo = new PdoPublisherRepository($pdo);
 $seriesRepo = new PdoSeriesRepository($pdo);
-$translatorRepo = new PdoTranslatorRepository($pdo);
 $tagRepo = new PdoTagRepository($pdo);
 $locationRepo = new PdoLocationRepository($pdo);
 $imageService = new ImageService(BASE_PATH . '/public/uploads', 500, 500);
 
-$bookController = new BookController($bookRepo, $authorRepo, $countryRepo, $publisherRepo, $seriesRepo, $translatorRepo, $tagRepo, $locationRepo);
+$bookController = new BookController($bookRepo, $authorRepo, $countryRepo, $publisherRepo, $seriesRepo, $tagRepo, $locationRepo);
 $authorController = new AuthorController($bookRepo, $authorRepo, $countryRepo, $imageService);
 $countryController = new CountryController($countryRepo);
 $publisherController = new PublisherController($publisherRepo, $bookRepo, $authorRepo);
 $seriesController = new SeriesController($seriesRepo, $bookRepo, $authorRepo);
-$translatorController = new TranslatorController($translatorRepo, $bookRepo, $authorRepo);
 $tagController = new TagController($tagRepo, $bookRepo, $authorRepo);
 
 $dashboardController = new DashboardController(
     $bookRepo, $authorRepo, $publisherRepo, $seriesRepo,
-    $countryRepo, $tagRepo, $translatorRepo, $locationRepo
+    $countryRepo, $tagRepo, $locationRepo
 );
 
 $router = new Router();
@@ -185,30 +181,6 @@ $router->get('/publishers/{id}', function ($id) use ($publisherController) {
 });
 $router->get('/series/{id}', function ($id) use ($seriesController) {
     $seriesController->show((int) $id);
-});
-
-//переводчики
-
-$router->get('/translators', function () use ($translatorController) {
-    $translatorController->index();
-});
-$router->get('/translators/create', function () use ($translatorController) {
-    $translatorController->create();
-});
-$router->post('/translators', function () use ($translatorController) {
-    $translatorController->store();
-});
-$router->get('/translators/{id}/edit', function ($id) use ($translatorController) {
-    $translatorController->edit((int) $id);
-});
-$router->post('/translators/{id}', function ($id) use ($translatorController) {
-    $translatorController->update((int) $id);
-});
-$router->post('/translators/{id}/delete', function ($id) use ($translatorController) {
-    $translatorController->delete((int) $id);
-});
-$router->get('/translators/{id}', function ($id) use ($translatorController) {
-    $translatorController->show((int) $id);
 });
 
 //tags

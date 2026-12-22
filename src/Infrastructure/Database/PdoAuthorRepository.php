@@ -174,13 +174,13 @@ final class PdoAuthorRepository implements AuthorRepositoryInterface
         return $result;
     }
 
-    public function search(array $filters, string $sort = 'id', string $dir = 'asc', int $limit = 100, int $offset = 0): array
+    public function search(array $filters, string $sort = 'id', string $dir = 'desc', int $limit = 100, int $offset = 0): array
 
     {
         [$whereSql, $params] = $this->buildWhere($filters);
 
         $sortColumn = self::ALLOWED_SORTS[$sort] ?? 'authors.id';
-        $sortDir = strtolower($dir) === 'desc' ? 'DESC' : 'ASC';
+        $sortDir = strtolower($dir) === 'asc' ? 'ASC' : 'DESC';
 
         $joinCountry = '';
         if ($sortColumn === 'country_name') {
