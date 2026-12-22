@@ -452,7 +452,7 @@ final class BookController
             $data = [
                 'book' => $book,
                 'title' => $title,
-                'authors' => $this->authorRepo->all(),
+                'authors' => $this->authorRepo->all(1000, 0),
                 'tags' => $this->tagRepo->all(),
                 'errors' => $errors,
                 'old' => $_POST,

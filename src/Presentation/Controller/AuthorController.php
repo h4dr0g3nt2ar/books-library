@@ -19,8 +19,8 @@ class AuthorController
     }
     public function index(): void {
 
-        $sort = $_GET['sort'] ?? 'id';
-        $dir = strtolower($_GET['dir'] ?? 'asc') === 'desc' ? 'desc' : 'asc';
+        $sort = isset($_GET['sort']) ?  $_GET['sort'] : 'id';
+        $dir = isset($_GET['dir']) && strtolower($_GET['dir']) === 'asc' ? 'asc' : 'desc';
 
         $filters = [
             'name' => isset($_GET['name']) ? trim($_GET['name']) : '',

@@ -77,9 +77,9 @@ final class PdoAuthorRepository implements AuthorRepositoryInterface
 
         return $this->authorFromRow($row);
     }
-    public function all(int $limit = 100, int $offset = 0): array
+    public function all(int $limit = 1000, int $offset = 0): array
     {
-        $stmt = $this->pdo->prepare("SELECT * FROM authors ORDER BY id LIMIT :limit OFFSET :offset");
+        $stmt = $this->pdo->prepare("SELECT * FROM authors ORDER BY id DESC LIMIT :limit OFFSET :offset");
         $stmt->bindValue('limit', $limit, \PDO::PARAM_INT);
         $stmt->bindValue('offset', $offset, \PDO::PARAM_INT);
         $stmt->execute();

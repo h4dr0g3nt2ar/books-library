@@ -40,24 +40,6 @@
             </div>
         </div>
 
-        <!-- Переводчики -->
-        <div class="row mb-3">
-            <div class="col-sm-3 text-muted">Переводчики:</div>
-            <div class="col-sm-9">
-                <?php
-                $translatorLinks = [];
-                foreach ($book->translatorIds() as $translatorId) {
-                    if (isset($translatorsById[$translatorId])) {
-                        $translatorLinks[] = '<a href="/translators/' . $translatorsById[$translatorId]->id() . '">'
-                                . htmlspecialchars($translatorsById[$translatorId]->name())
-                                . '</a>';
-                    }
-                }
-                echo $translatorLinks === [] ? '—' : implode(', ', $translatorLinks);
-                ?>
-            </div>
-        </div>
-
         <!-- Теги (бейджи-ссылки с тултипом) -->
         <div class="row mb-3">
             <div class="col-sm-3 text-muted">Теги:</div>
