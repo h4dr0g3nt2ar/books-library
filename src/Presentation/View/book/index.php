@@ -141,7 +141,7 @@
     <table class="table table-striped table-hover">
         <colgroup>
             <col style="width: 60px;">    <!-- ID -->
-            <col>                          <!-- Название -->
+            <col style="width: 400px;">                          <!-- Название -->
             <col style="width: 250px;">   <!-- Авторы -->
             <col style="width: 80px;">    <!-- Год -->
             <col style="width: 80px;">    <!-- Издательство -->
@@ -221,7 +221,7 @@
                     <?php endif; ?>
                 </td>
                 <td><a href="/books?year_from=<?=$book->year()?>&year_to=<?=$book->year()?>"><?= $book->year() ?></a></td>
-                <td class="text-truncate" title="<?= isset($publishersById[$book->publisherId() ?? 0]) ? htmlspecialchars($publishersById[$book->publisherId()]->name()) : '' ?>">
+                <td title="<?= isset($publishersById[$book->publisherId() ?? 0]) ? htmlspecialchars($publishersById[$book->publisherId()]->name()) : '' ?>">
                     <?php if ($book->publisherId() !== null && isset($publishersById[$book->publisherId()])): ?>
                         <a href="/publishers/<?= $publishersById[$book->publisherId()]->id() ?>">
                             <?= htmlspecialchars($publishersById[$book->publisherId()]->name()) ?>
