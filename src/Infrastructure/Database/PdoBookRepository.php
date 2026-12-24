@@ -147,16 +147,6 @@ final class PdoBookRepository implements BookRepositoryInterface
         );
     }
 
-    public function findByTranslatorId(int $translatorId): array
-    {
-        return $this->findByJoin(
-            'SELECT b.* FROM books b
-         JOIN book_translator bt ON bt.book_id = b.id
-         WHERE bt.translator_id = :id
-         ORDER BY b.year ASC',
-            ['id' => $translatorId]
-        );
-    }
     public function findByTagId(int $tagId): array
     {
         return $this->findByJoin(
@@ -167,39 +157,6 @@ final class PdoBookRepository implements BookRepositoryInterface
             ['id' => $tagId]
         );
     }
-
-//    public function all(int $limit = 100, int $offset = 0): array
-//    {
-//        $stmt = $this->pdo->prepare("SELECT * FROM books ORDER BY id DESC LIMIT :limit OFFSET :offset");
-//        $stmt->bindValue('limit', $limit, \PDO::PARAM_INT);
-//        $stmt->bindValue('offset', $offset, \PDO::PARAM_INT);
-//        $stmt->execute();
-//        $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC);
-//
-//        if($rows === []){
-//            return [];
-//        }
-//
-//        $bookIds = [];
-//        foreach ($rows as $row) {
-//            $bookIds[] = (int) $row['id'];
-//        }
-//        $authorsByBook     = $this->loadRelatedIds('book_author', 'author_id', $bookIds);
-//        $translatorsByBook = $this->loadRelatedIds('book_translator', 'translator_id', $bookIds);
-//        $tagsByBook        = $this->loadRelatedIds('book_tag', 'tag_id', $bookIds);
-//
-//        $books = [];
-//        foreach ($rows as $row) {
-//            $id = (int) $row['id'];
-//            $books[] = $this->bookFromRow(
-//                $row,
-//                $authorsByBook[$id] ?? [],
-//                $translatorsByBook[$id] ?? [],
-//                $tagsByBook[$id] ?? [],
-//            );
-//        }
-//        return $books;
-//    }
     public function delete(Book $book): void
     {
         if($book->isNew()){

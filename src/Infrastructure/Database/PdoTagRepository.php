@@ -102,7 +102,7 @@ final class PdoTagRepository implements TagRepositoryInterface
 
         return $tags;
     }
-    public function all(int $limit = 100, int $offset = 0): array{
+    public function all(int $limit = 1000, int $offset = 0): array{
         $stmt = $this->pdo->prepare(
             "SELECT * FROM tags ORDER BY name LIMIT :limit OFFSET :offset"
         );
